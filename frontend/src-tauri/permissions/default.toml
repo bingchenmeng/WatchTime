@@ -1,0 +1,9 @@
+[[permission]]
+identifier = "shell:allow-spawn"
+description = "Allow WatchTime to start its bundled local backend"
+commands.allow = ["spawn"]
+
+[[permission]]
+identifier = "shell:allow-execute"
+description = "Allow WatchTime to execute its bundled local backend"
+commands.allow = ["execute"]

@@ -1,0 +1,1973 @@
+/*
+ * WatchTime 全局主题样式
+ *
+ * 主题管理器负责设置：
+ *
+ * - --theme-background
+ * - --theme-surface
+ * - --theme-primary
+ * - --theme-text
+ * - --theme-border
+ * - --theme-radius
+ * - --theme-font-body
+ * - --theme-font-heading
+ *
+ * 本文件负责将这些主题变量应用到：
+ *
+ * - 页面背景
+ * - 布局
+ * - 字体
+ * - 按钮
+ * - 卡片
+ * - 表单
+ * - 弹窗
+ * - 背景纹理
+ * - 霍格沃茨专属页面
+ */
+
+/* ==========================================================================
+   Theme Variables
+   ========================================================================== */
+
+:root {
+  /*
+   * Semantic aliases.
+   *
+   * 页面组件使用这些语义变量，而不是直接依赖具体主题变量。
+   * 主题切换时，theme-manager.js 更新 --theme-* 变量即可。
+   */
+
+  --bg: var(--theme-background, #f6f5f2);
+  --card: var(--theme-surface, #fffcf7);
+
+  --primary: var(--theme-primary, #5c7c5a);
+  --primary-hover: var(--theme-primary-hover, #6f8f68);
+  --primary-light: var(--theme-primary-light,
+      rgba(92, 124, 90, 0.12));
+
+  --accent: var(--theme-accent, #a68a64);
+
+  --text: var(--theme-text, #2f312e);
+  --text-primary: var(--theme-text, #2f312e);
+  --text-secondary: var(--theme-text-secondary, #6b6b66);
+  --text-tertiary: var(--theme-text-tertiary, #9c9a93);
+
+  --border: var(--theme-border, #e6e3db);
+  --border-light: var(--theme-border-light, #efece5);
+
+  --shadow: var(--theme-shadow,
+      0 2px 12px rgba(0, 0, 0, 0.04));
+  --shadow-hover: var(--theme-shadow-hover,
+      0 6px 24px rgba(0, 0, 0, 0.07));
+
+  --radius: var(--theme-radius, 12px);
+  --radius-lg: var(--theme-radius-lg, 16px);
+
+  --success: var(--theme-success, #5c7c5a);
+  --danger: var(--theme-danger, #c06b6b);
+  --on-primary: var(--theme-on-primary, #ffffff);
+  --input-focus: var(--theme-input-focus, var(--primary));
+
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--theme-font-body,
+      "Inter",
+      "PingFang SC",
+      "Microsoft YaHei",
+      sans-serif);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/*
+ * Legacy dark-mode compatibility.
+ *
+ * 当前主题系统主要通过 data-theme 切换主题。
+ * 这里保留 :root.dark，兼容旧页面或旧代码。
+ */
+:root.dark {
+  --bg: #1a1a18;
+  --card: #242320;
+
+  --primary: #7a9a78;
+  --primary-hover: #8fab8a;
+  --primary-light: rgba(122, 154, 120, 0.15);
+
+  --accent: #cbb38a;
+
+  --text: #e8e4d8;
+  --text-secondary: #a09c92;
+  --text-tertiary: #706c64;
+
+  --border: #353330;
+  --border-light: #2d2b28;
+
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  --shadow-hover: 0 6px 24px rgba(0, 0, 0, 0.25);
+
+  --success: #7a9a78;
+  --danger: #c06b6b;
+}
+
+/* ==========================================================================
+   Global Reset
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#app::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--theme-font-body,
+      "Inter",
+      "PingFang SC",
+      "Microsoft YaHei",
+      sans-serif);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Theme Background
+   ========================================================================== */
+
+/*
+ * 固定背景层。
+ *
+ * 该层只负责绘制背景、纹理和氛围效果，
+ * 不参与鼠标事件，避免遮挡页面中的交互元素。
+ */
+.theme-background {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.theme-background-texture,
+.theme-background-ambient {
+  position: absolute;
+  inset: 0;
+}
+
+/* 默认纸张颗粒纹理。 */
+.theme-background-texture {
+  opacity: 0.14;
+  background-image:
+    radial-gradient(rgba(120, 90, 50, 0.12) 0.7px,
+      transparent 0.8px),
+    linear-gradient(135deg,
+      transparent 0 45%,
+      rgba(255, 255, 255, 0.16) 50%,
+      transparent 55%);
+  background-size: 9px 9px, 100% 100%;
+}
+
+/* 霍格沃茨主题的羊皮纸背景纹理。 */
+[data-background-texture="parchment"] .theme-background-texture {
+  opacity: 0.08;
+  background-image:
+    url("/src/assets/themes/parchment2.svg"),
+    radial-gradient(ellipse at 20% 30%,
+      rgba(121, 77, 30, 0.12),
+      transparent 28%),
+    radial-gradient(ellipse at 80% 70%,
+      rgba(121, 77, 30, 0.09),
+      transparent 24%),
+    repeating-linear-gradient(8deg,
+      rgba(113, 76, 36, 0.045) 0 1px,
+      transparent 1px 5px);
+}
+
+/* 星际主题的网格纹理。 */
+[data-background-texture="grid"] .theme-background-texture {
+  opacity: 0.16;
+  background-image:
+    linear-gradient(var(--border-light) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-light) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* 午夜影院主题的胶片颗粒纹理。 */
+[data-background-texture="cinema"] .theme-background-texture {
+  opacity: 0.2;
+  background-image:
+    url("/src/assets/themes/film-grain.svg"),
+    radial-gradient(rgba(255, 255, 255, 0.12) 0.6px,
+      transparent 0.8px);
+  background-size: 4px 4px;
+}
+
+/*
+ * 背景氛围光。
+ *
+ * 主色和强调色由当前主题变量决定。
+ */
+.theme-background-ambient {
+  background:
+    radial-gradient(circle at 70% 15%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 30%),
+    radial-gradient(circle at 15% 80%,
+      color-mix(in srgb, var(--primary) 9%, transparent),
+      transparent 35%);
+}
+
+/* ==========================================================================
+   Theme Particles
+   ========================================================================== */
+
+.theme-particle {
+  position: absolute;
+  left: var(--particle-x);
+  top: var(--particle-y);
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: var(--particle-opacity);
+  animation:
+    themeFloat calc(7s + var(--particle-index) * 0.6s) ease-in-out infinite alternate;
+}
+
+/* 霍格沃茨魔法尘埃的发光效果。 */
+[data-atmosphere="magic-dust"] .theme-particle {
+  box-shadow: 0 0 4px var(--accent);
+}
+
+/* 星际主题的星点效果。 */
+[data-atmosphere="stars"] .theme-particle {
+  width: 2px;
+  height: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 7px var(--primary);
+}
+
+@keyframes themeFloat {
+  from {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0.12;
+  }
+
+  to {
+    transform: translate3d(9px, -12px, 0);
+    opacity: 0.48;
+  }
+}
+
+/*
+ * 用户系统开启“减少动态效果”时，
+ * 降低动画和过渡效果。
+ */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * 页面内容位于主题背景之上。
+ */
+.desktop-shell> :not(.theme-background) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+
+.page-shell {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 32px 64px;
+}
+
+/* ==========================================================================
+   Typography
+   ========================================================================== */
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+button {
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  outline: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.theme-button {
+  position: relative;
+  overflow: hidden;
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.theme-button-spell {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--card) 76%, var(--primary));
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
+  box-shadow:
+    0 0 0 1px rgba(196, 154, 80, 0.12),
+    0 5px 16px rgba(80, 50, 20, 0.18);
+}
+
+.theme-button-spell:hover:not(:disabled) {
+  box-shadow: 0 0 18px color-mix(in srgb,
+      var(--accent) 45%,
+      transparent);
+}
+
+.theme-button-glow:hover:not(:disabled) {
+  box-shadow: 0 0 20px color-mix(in srgb,
+      var(--primary) 55%,
+      transparent);
+}
+
+.theme-button-theater {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,
+      var(--accent) 25%,
+      transparent);
+}
+
+.primary-button {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.secondary-button {
+  color: var(--text-secondary);
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.secondary-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--border-light);
+}
+
+/* ==========================================================================
+   Cards and Panels
+   ========================================================================== */
+
+.theme-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  margin-bottom: 28px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.panel:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.panel-description {
+  margin-bottom: 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* 书籍样式卡片。保留霍格沃茨原有视觉效果。 */
+[data-card-style="book"] .theme-card,
+[data-card-style="book"] .panel {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: 0 8px 30px rgba(80, 50, 20, 0.25);
+}
+
+[data-card-style="book"] .theme-card::before,
+[data-card-style="book"] .panel::before {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+/* 玻璃样式卡片。 */
+[data-card-style="glass"] .panel,
+[data-card-style="glass"] .theme-card {
+  background: var(--card);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* 胶片样式卡片。 */
+[data-card-style="film"] .theme-card,
+[data-card-style="film"] .panel {
+  box-shadow: 3px 4px 0 color-mix(in srgb,
+      var(--secondary) 20%,
+      transparent);
+}
+
+/* HUD 样式卡片。 */
+[data-card-style="hud"] .panel,
+[data-card-style="hud"] .theme-card {
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,
+      var(--primary) 12%,
+      transparent),
+    var(--shadow);
+}
+
+/*
+ * 霍格沃茨主题中的产品卡片。
+ *
+ * 这些选择器保留原有结构，避免影响页面中的特殊卡片。
+ */
+[data-card-style="book"] .summary-card,
+[data-card-style="book"] .continue-card,
+[data-card-style="book"] .recent-item,
+[data-card-style="book"] .memory-card,
+[data-card-style="book"] .settings-card,
+[data-card-style="book"] .media-card,
+[data-card-style="book"] .edit-shell,
+[data-card-style="book"] .memory-panel,
+[data-card-style="book"] .archive-companionship>div {
+  position: relative;
+  background: var(--card);
+  border: 1px solid rgba(140, 100, 40, 0.46);
+  box-shadow: 0 6px 18px rgba(80, 50, 20, 0.14);
+}
+
+[data-card-style="book"] .summary-card::before,
+[data-card-style="book"] .continue-card::before,
+[data-card-style="book"] .recent-item::before,
+[data-card-style="book"] .settings-card::before,
+[data-card-style="book"] .media-card::before {
+  content: none;
+}
+
+/* ==========================================================================
+   Hogwarts Theme
+   ========================================================================== */
+
+/*
+ * 霍格沃茨局部变量。
+ *
+ * 这里使用局部变量覆盖默认主题变量，
+ * 保证羊皮纸区域使用深色墨水和紫金色强调。
+ */
+.theme-hogwarts .parchment-content {
+  --text-primary: #30231e;
+  --text-secondary: #514036;
+  --text-muted: #705d4b;
+  --accent-purple: #62469b;
+  --accent-gold: #956522;
+}
+
+.theme-hogwarts .parchment-content p,
+.theme-hogwarts .parchment-content small,
+.theme-hogwarts .parchment-content span {
+  color: var(--text-secondary);
+}
+
+/* 霍格沃茨档案卡片使用深棕底色和羊皮纸文字。 */
+.theme-hogwarts .parchment-content .summary-card,
+.theme-hogwarts .parchment-content .continue-card,
+.theme-hogwarts .parchment-content .recent-item,
+.theme-hogwarts .parchment-content .memory-card,
+.theme-hogwarts .parchment-content .quick-nav-card,
+.theme-hogwarts .parchment-content .want-item {
+  color: #f5e7c4;
+  background: #3b2b23;
+  border-color: rgba(149, 101, 34, 0.48);
+}
+
+.theme-hogwarts .parchment-content .summary-card strong,
+.theme-hogwarts .parchment-content .continue-card strong,
+.theme-hogwarts .parchment-content .recent-item strong,
+.theme-hogwarts .parchment-content .memory-card strong,
+.theme-hogwarts .parchment-content .quick-nav-card strong,
+.theme-hogwarts .parchment-content .want-item strong {
+  color: #fff1ce;
+}
+
+.theme-hogwarts .parchment-content .summary-card span,
+.theme-hogwarts .parchment-content .continue-card span,
+.theme-hogwarts .parchment-content .recent-item span,
+.theme-hogwarts .parchment-content .memory-card span,
+.theme-hogwarts .parchment-content .quick-nav-card small,
+.theme-hogwarts .parchment-content .want-item span {
+  color: #dbc397;
+}
+
+/* 羊皮纸正文区域使用深色文字。 */
+.theme-hogwarts .parchment-content .hero-section,
+.theme-hogwarts .parchment-content .quote-card,
+.theme-hogwarts .parchment-content .content-grid>*,
+.theme-hogwarts .parchment-content .watch-history,
+.theme-hogwarts .parchment-content .watch-control {
+  color: #30231e;
+}
+
+/* 首页主标题、引用和统计文字。 */
+.theme-hogwarts .parchment-content .hero-headline,
+.theme-hogwarts .parchment-content .hero-greeting,
+.theme-hogwarts .parchment-content .hero-verse,
+.theme-hogwarts .parchment-content .hero-number,
+.theme-hogwarts .parchment-content .quote-card blockquote,
+.theme-hogwarts .parchment-content .quote-source {
+  color: #30231e;
+}
+
+.theme-hogwarts .parchment-content .hero-section .hero-greeting,
+.theme-hogwarts .parchment-content .quote-card .quote-source {
+  color: #604a3a;
+}
+
+.theme-hogwarts .parchment-content .hero-section .hero-number {
+  color: #62469b;
+}
+
+.theme-hogwarts .parchment-content .section-label {
+  color: #62469b;
+}
+
+.theme-hogwarts .parchment-content .content-grid>* h2,
+.theme-hogwarts .parchment-content .content-grid>* h3,
+.theme-hogwarts .parchment-content .content-grid>* strong {
+  color: #30231e;
+}
+
+.theme-hogwarts .parchment-content .content-grid>* p,
+.theme-hogwarts .parchment-content .content-grid>* small,
+.theme-hogwarts .parchment-content .content-grid>* span {
+  color: #604a3a;
+}
+
+.theme-hogwarts .parchment-content h1,
+.theme-hogwarts .parchment-content h2,
+.theme-hogwarts .parchment-content h3,
+.theme-hogwarts .parchment-content strong {
+  color: var(--text-primary);
+}
+
+.theme-hogwarts .parchment-content .settings-page,
+.theme-hogwarts .parchment-content .works-page,
+.theme-hogwarts .parchment-content .time-page,
+.theme-hogwarts .parchment-content .dashboard-page {
+  color: #30231e;
+}
+
+.theme-hogwarts .parchment-content .settings-page p,
+.theme-hogwarts .parchment-content .works-page p,
+.theme-hogwarts .parchment-content .time-page p,
+.theme-hogwarts .parchment-content .dashboard-page p {
+  color: #514036;
+}
+
+.theme-hogwarts .parchment-content .time-card-type,
+.theme-hogwarts .parchment-content .timeline-label,
+.theme-hogwarts .parchment-content .month-label {
+  color: #62469b;
+}
+
+.theme-hogwarts .parchment-content .waiting-item small,
+.theme-hogwarts .parchment-content .time-memory,
+.theme-hogwarts .parchment-content .episode-progress {
+  color: #705d4b;
+}
+
+.theme-hogwarts .parchment-content .dashboard-stat-card {
+  color: #f5e7c4;
+  background: #3b2b23;
+  border-color: rgba(149, 101, 34, 0.38);
+}
+
+.theme-hogwarts .parchment-content .dashboard-stat-card strong {
+  color: #fff1ce;
+}
+
+.theme-hogwarts .parchment-content .dashboard-stat-card span {
+  color: #dbc397;
+}
+
+.theme-hogwarts .parchment-content .dashboard-stat-card small {
+  color: #bca583;
+}
+
+.theme-hogwarts .parchment-content .theme-option,
+.theme-hogwarts .parchment-content .settings-card {
+  color: #30231e;
+}
+
+.theme-hogwarts .parchment-content .theme-option small,
+.theme-hogwarts .parchment-content .settings-card p {
+  color: #604a3a;
+}
+
+/* 霍格沃茨页面标题和说明文字。 */
+.theme-hogwarts h1,
+.theme-hogwarts h2,
+.theme-hogwarts h3,
+.theme-hogwarts .page-title {
+  color: #3b2b23;
+}
+
+.theme-hogwarts .description,
+.theme-hogwarts .muted-text,
+.theme-hogwarts .stat-caption {
+  color: #604a3a;
+}
+
+/* ==========================================================================
+   Dashboard and Scrollbars
+   ========================================================================== */
+
+.dashboard-stat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-stat-card,
+.dashboard-stat-card-primary {
+  background: var(--card) !important;
+}
+
+.sidebar-nav,
+.theme-grid,
+.recent-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-nav::-webkit-scrollbar,
+.theme-grid::-webkit-scrollbar,
+.recent-list::-webkit-scrollbar {
+  display: none;
+}
+
+.recent-list {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.recent-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.theme-hogwarts .parchment-content .recent-section,
+.theme-hogwarts .parchment-content .recent-list {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* ==========================================================================
+   Card Style Variants
+   ========================================================================== */
+
+[data-card-style="ticket"] .summary-card,
+[data-card-style="ticket"] .continue-card,
+[data-card-style="ticket"] .recent-item,
+[data-card-style="ticket"] .media-card {
+  border-style: dashed !important;
+  border-radius: 6px !important;
+}
+
+[data-card-style="glass"] .summary-card,
+[data-card-style="glass"] .continue-card,
+[data-card-style="glass"] .recent-item,
+[data-card-style="glass"] .media-card,
+[data-card-style="glass"] .settings-card {
+  background: var(--card) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+[data-card-style="film"] .summary-card,
+[data-card-style="film"] .continue-card,
+[data-card-style="film"] .recent-item,
+[data-card-style="film"] .media-card {
+  box-shadow: 3px 4px 0 color-mix(in srgb,
+      var(--secondary) 35%,
+      transparent) !important;
+}
+
+[data-card-style="theater"] .summary-card,
+[data-card-style="theater"] .continue-card,
+[data-card-style="theater"] .recent-item,
+[data-card-style="theater"] .media-card {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,
+      var(--accent) 18%,
+      transparent),
+    var(--shadow);
+}
+
+[data-card-style="hud"] .summary-card,
+[data-card-style="hud"] .continue-card,
+[data-card-style="hud"] .recent-item,
+[data-card-style="hud"] .media-card {
+  border-radius: 4px;
+}
+
+[data-card-style="book"] .hero-section,
+[data-card-style="book"] .quote-card,
+[data-card-style="book"] .dashboard-panel,
+[data-card-style="book"] .report-panel {
+  background: color-mix(in srgb,
+      var(--card) 88%,
+      transparent) !important;
+  border-color: color-mix(in srgb,
+      var(--accent) 36%,
+      var(--border)) !important;
+}
+
+/* ==========================================================================
+   Modals
+   ========================================================================== */
+
+.theme-modal-backdrop,
+.scroll-modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--theme-overlay);
+}
+
+.theme-modal {
+  width: min(620px, 100%);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-hover);
+}
+
+.scroll-modal {
+  width: min(640px, 100%);
+  transform-origin: top;
+  animation: scrollOpen 0.5s ease both;
+}
+
+.scroll-modal-top,
+.scroll-modal-bottom {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 0 12px;
+  gap: 0;
+}
+
+.scroll-modal-shaft {
+  flex: 1;
+  height: 20px;
+  border: 1px solid rgba(76, 46, 20, 0.7);
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+      #d4b16a,
+      #97682e 48%,
+      #604020);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.22),
+    0 3px 7px rgba(40, 24, 18, 0.18);
+}
+
+.scroll-modal-knob {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid #5b3b20;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,
+      #ecd18c,
+      #a87932 52%,
+      #51331d);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    0 3px 7px rgba(40, 24, 18, 0.2);
+}
+
+.scroll-modal-content {
+  position: relative;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb,
+      var(--accent) 55%,
+      var(--border));
+  background: var(--card);
+  box-shadow: 0 8px 30px rgba(80, 50, 20, 0.25);
+}
+
+.scroll-modal-content::before,
+.scroll-modal-content::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: linear-gradient(90deg,
+      rgba(90, 55, 20, 0.16),
+      transparent);
+  content: "";
+}
+
+.scroll-modal-content::before {
+  left: 0;
+}
+
+.scroll-modal-content::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+@keyframes scrollOpen {
+  from {
+    transform: scaleY(0);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* 霍格沃茨记忆弹窗。 */
+[data-theme="hogwarts-archive"] .memory-modal {
+  position: relative;
+  transform-origin: top;
+  border-color: color-mix(in srgb,
+      var(--accent) 60%,
+      var(--border));
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: 0 8px 30px rgba(80, 50, 20, 0.25);
+  animation: scrollOpen 0.45s ease both;
+}
+
+[data-theme="hogwarts-archive"] .memory-modal::before,
+[data-theme="hogwarts-archive"] .memory-modal::after {
+  position: absolute;
+  left: -9px;
+  right: -9px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb,
+      var(--accent) 70%,
+      var(--border));
+  border-radius: 50%;
+  background: linear-gradient(var(--accent), var(--secondary));
+  box-shadow: 0 3px 8px rgba(60, 35, 10, 0.25);
+  content: "";
+}
+
+[data-theme="hogwarts-archive"] .memory-modal::before {
+  top: -10px;
+}
+
+[data-theme="hogwarts-archive"] .memory-modal::after {
+  bottom: -10px;
+}
+
+[data-theme="hogwarts-archive"] .memory-modal .modal-actions .primary-button,
+[data-theme="hogwarts-archive"] .memory-modal .modal-actions .theme-button {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--card) 76%, var(--primary));
+  border-color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb,
+      var(--accent) 28%,
+      transparent);
+}
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+label {
+  display: block;
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  color: var(--text);
+  background: var(--card);
+  font-size: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--theme-input-focus, var(--border));
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* ==========================================================================
+   Messages and Empty State
+   ========================================================================== */
+
+.message {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.error {
+  color: #8b4545;
+  background: #f8eeee;
+  border: 1px solid #f0dcdc;
+}
+
+.success {
+  color: #4f724e;
+  background: #f0f5ee;
+  border: 1px solid #dde8db;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 160px;
+  gap: 8px;
+  padding: 40px 20px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.empty-state strong {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.empty-state span:last-child {
+  font-size: 13px;
+}
+
+.empty-icon {
+  font-size: 28px;
+}
+
+/* ==========================================================================
+   Utility Sections
+   ========================================================================== */
+
+.history-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.section-number {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title h2 {
+  margin: 0;
+}
+
+.section-title i {
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+/* ==========================================================================
+   Media Cards
+   ========================================================================== */
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.media-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+
+.media-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+.media-card-cover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  background: linear-gradient(135deg, #e8e5db, #dedad0);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.media-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.media-card:hover .media-card-cover img {
+  transform: scale(1.04);
+}
+
+.media-card-body {
+  padding: 12px 14px 14px;
+}
+
+.media-card-body .media-title {
+  display: block;
+  margin-bottom: 4px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-card-body .media-meta {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.media-card-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: rgba(255, 252, 247, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* ==========================================================================
+   Tabs and Lists
+   ========================================================================== */
+
+.status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 12px;
+}
+
+.status-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--card);
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.status-tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.status-tab.active {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.status-count {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.status-tab.active .status-count {
+  opacity: 0.85;
+}
+
+.record-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  transition: all 0.2s;
+}
+
+.record-item:hover {
+  border-color: var(--border-light);
+  box-shadow: var(--shadow);
+}
+
+.record-item div {
+  display: grid;
+  gap: 3px;
+}
+
+.record-item small {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  color: var(--text);
+  background: var(--card);
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+}
+
+.search-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.media-type-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 600;
+  user-select: none;
+  transition: opacity 0.2s;
+}
+
+.media-type-heading:hover {
+  opacity: 0.7;
+}
+
+.collapse-arrow {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+/* ==========================================================================
+   Page Transitions
+   ========================================================================== */
+
+.fade-enter-active,
+.fade-leave-active {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.fade-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.page-shell {
+  animation: fadeInUp 0.35s ease both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Desktop Workspace
+   ========================================================================== */
+
+.desktop-shell {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.desktop-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 230px;
+  height: 100vh;
+  padding: 28px 16px 18px;
+  border-right: 1px solid rgba(215, 181, 107, 0.18);
+  background: linear-gradient(180deg,
+      #2f211d 0%,
+      #211715 100%);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px 30px;
+  color: var(--text);
+}
+
+.sidebar-brand strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.13em;
+}
+
+.sidebar-brand small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-label {
+  margin: 0 12px 8px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sidebar-label-spaced {
+  margin-top: 24px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.sidebar-link span {
+  width: 18px;
+  color: var(--text-tertiary);
+  font-size: 18px;
+  text-align: center;
+}
+
+.sidebar-link:hover {
+  color: var(--text);
+  background: var(--border-light);
+}
+
+.sidebar-link.active {
+  color: var(--gold-light, #d7b56b);
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: inset 3px 0 0 var(--gold, #b88a3b);
+  font-weight: 650;
+}
+
+.sidebar-link.active span {
+  color: var(--primary);
+}
+
+.sidebar-bottom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: auto;
+}
+
+.sidebar-button {
+  cursor: pointer;
+}
+
+.sidebar-settings {
+  display: grid;
+  gap: 8px;
+  max-height: 62vh;
+  margin: 4px 8px 8px;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-tertiary);
+  background: var(--bg);
+  font-size: 11px;
+}
+
+.settings-heading {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.sidebar-settings button {
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.sidebar-version {
+  margin: 16px 12px 0;
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.workspace-shell {
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin-left: 0;
+  padding: 16px 28px 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scrollbar-gutter: stable;
+}
+
+.workspace-shell::-webkit-scrollbar {
+  display: none;
+}
+
+.main-stage {
+  min-width: 0;
+}
+
+.normal-theme-shell {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Hogwarts Scroll Layout
+   ========================================================================== */
+
+.parchment-scroll {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 14px 0;
+}
+
+.hogwarts-scroll-shell {
+  position: relative;
+  width: min(100%, 1320px);
+  margin: 0 auto;
+  padding: 18px 0 26px;
+}
+
+.parchment-content {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - 90px);
+  padding: 28px 34px 40px;
+  overflow: hidden;
+  color: #3b2b23;
+  background:
+    linear-gradient(90deg,
+      rgba(112, 73, 35, 0.18),
+      rgba(247, 226, 177, 0.12) 8%,
+      transparent 18% 82%,
+      rgba(112, 73, 35, 0.14) 94%),
+    #ead9b8;
+  border: 1px solid rgba(118, 82, 38, 0.42);
+  box-shadow:
+    0 12px 28px rgba(40, 24, 18, 0.16),
+    inset 0 0 28px rgba(104, 68, 31, 0.08);
+
+  /*
+   * 保留原有不规则羊皮纸边缘。
+   * 该 clip-path 是霍格沃茨主题的重要视觉效果。
+   */
+  clip-path: polygon(0.3% 1%,
+      1.2% 0.35%,
+      2.4% 0.7%,
+      4% 0.25%,
+      6% 0.6%,
+      8% 0.2%,
+      10% 0.5%,
+      12% 0.18%,
+      15% 0.48%,
+      18% 0.2%,
+      22% 0.45%,
+      26% 0.15%,
+      30% 0.4%,
+      35% 0.2%,
+      40% 0.46%,
+      45% 0.16%,
+      50% 0.4%,
+      55% 0.18%,
+      60% 0.45%,
+      65% 0.2%,
+      70% 0.5%,
+      75% 0.18%,
+      80% 0.45%,
+      85% 0.2%,
+      90% 0.48%,
+      94% 0.2%,
+      97% 0.6%,
+      99% 0.3%,
+      99.7% 2%,
+      99.4% 6%,
+      99.75% 10%,
+      99.35% 15%,
+      99.7% 20%,
+      99.4% 25%,
+      99.72% 30%,
+      99.35% 36%,
+      99.7% 42%,
+      99.3% 48%,
+      99.72% 55%,
+      99.35% 62%,
+      99.7% 69%,
+      99.3% 76%,
+      99.7% 83%,
+      99.35% 90%,
+      99.7% 96%,
+      98.8% 99.5%,
+      96% 99.2%,
+      92% 99.7%,
+      88% 99.3%,
+      84% 99.65%,
+      80% 99.25%,
+      75% 99.7%,
+      70% 99.3%,
+      65% 99.65%,
+      60% 99.25%,
+      55% 99.7%,
+      50% 99.3%,
+      45% 99.65%,
+      40% 99.25%,
+      35% 99.7%,
+      30% 99.3%,
+      25% 99.65%,
+      20% 99.25%,
+      15% 99.7%,
+      10% 99.3%,
+      6% 99.65%,
+      2% 99.3%,
+      0.3% 98%,
+      0.6% 92%,
+      0.25% 86%,
+      0.65% 80%,
+      0.3% 74%,
+      0.7% 68%,
+      0.3% 62%,
+      0.65% 56%,
+      0.25% 50%,
+      0.7% 44%,
+      0.3% 38%,
+      0.65% 32%,
+      0.25% 26%,
+      0.7% 20%,
+      0.3% 14%,
+      0.65% 8%);
+}
+
+/* 羊皮纸表面的纹理层。 */
+.theme-hogwarts .parchment-content::before {
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  mix-blend-mode: multiply;
+  background-image:
+    url("/src/assets/themes/parchment2.svg"),
+    url("/src/assets/themes/paper-noise.svg"),
+    repeating-linear-gradient(92deg,
+      transparent 0 5px,
+      rgba(103, 68, 31, 0.045) 6px,
+      transparent 8px),
+    repeating-linear-gradient(5deg,
+      transparent 0 13px,
+      rgba(255, 244, 202, 0.08) 14px,
+      transparent 16px);
+  background-size:
+    420px 420px,
+    150px 150px,
+    100% 100%,
+    100% 100%;
+  content: "";
+  pointer-events: none;
+}
+
+/* 羊皮纸边缘的暗角效果。 */
+.theme-hogwarts .parchment-content::after {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 55px rgba(91, 57, 25, 0.18),
+    inset 0 0 10px rgba(255, 246, 207, 0.22);
+  background:
+    radial-gradient(ellipse at 3% 4%,
+      rgba(87, 48, 18, 0.22),
+      transparent 14%),
+    radial-gradient(ellipse at 97% 96%,
+      rgba(87, 48, 18, 0.18),
+      transparent 16%),
+    radial-gradient(ellipse at 90% 10%,
+      rgba(116, 67, 25, 0.12),
+      transparent 9%);
+  mix-blend-mode: multiply;
+  content: "";
+  pointer-events: none;
+}
+
+/* 羊皮纸边角装饰。 */
+.theme-hogwarts .parchment-content> :first-child::before {
+  position: absolute;
+  top: -28px;
+  left: -30px;
+  width: 110px;
+  height: 85px;
+  border-radius: 0 0 100% 0;
+  background: linear-gradient(135deg,
+      rgba(255, 242, 193, 0.72),
+      rgba(151, 105, 47, 0.12) 58%,
+      transparent 60%);
+  box-shadow: 7px 8px 15px rgba(72, 39, 16, 0.16);
+  content: "";
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.theme-hogwarts .parchment-content> :last-child::after {
+  position: absolute;
+  right: -22px;
+  bottom: -18px;
+  width: 115px;
+  height: 80px;
+  border-radius: 100% 0 0 0;
+  background: linear-gradient(315deg,
+      rgba(255, 240, 187, 0.64),
+      rgba(143, 93, 37, 0.14) 60%,
+      transparent 62%);
+  box-shadow: -7px -7px 15px rgba(72, 39, 16, 0.14);
+  content: "";
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.theme-hogwarts .parchment-content>* {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Hogwarts Scroll Decorations
+   ========================================================================== */
+
+.scroll-roll {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+}
+
+.scroll-roll-bottom {
+  transform: rotate(180deg);
+}
+
+.scroll-shaft {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(76, 46, 20, 0.78);
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+      #d7b873 0%,
+      #a67132 35%,
+      #684522 64%,
+      #b17d38 100%);
+  box-shadow:
+    inset 0 3px 2px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 3px rgba(54, 31, 14, 0.34),
+    0 5px 9px rgba(40, 24, 18, 0.22);
+}
+
+.scroll-shaft::before {
+  position: absolute;
+  inset: 3px 12px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg,
+      rgba(53, 30, 13, 0.45) 0 2px,
+      transparent 2px 13px,
+      rgba(255, 230, 161, 0.25) 14px 16px);
+  content: "";
+  opacity: 0.28;
+}
+
+.scroll-shaft::after {
+  position: absolute;
+  top: 3px;
+  left: 8%;
+  right: 8%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 245, 196, 0.28);
+  content: "";
+  filter: blur(1px);
+}
+
+.scroll-knob {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 1px solid #5b3b20;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,
+      #f1d998 0 8%,
+      #c18b3d 30%,
+      #805422 66%,
+      #3e2818 100%);
+  box-shadow:
+    inset 0 3px 4px rgba(255, 255, 255, 0.32),
+    inset 0 -3px 4px rgba(37, 20, 9, 0.38),
+    0 4px 8px rgba(40, 24, 18, 0.24);
+}
+
+.scroll-knob::after {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(255, 229, 151, 0.42);
+  border-radius: 50%;
+  content: "";
+}
+
+/* ==========================================================================
+   Responsive Layout
+   ========================================================================== */
+
+@media (min-width: 1400px) {
+  .parchment-scroll {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .workspace-shell {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .page-shell {
+    padding: 24px 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .desktop-shell {
+    display: block;
+    overflow: visible;
+  }
+
+  .desktop-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sidebar-label,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .workspace-shell {
+    width: 100%;
+    margin: 0;
+    padding: 12px 12px 24px;
+  }
+
+  .parchment-content {
+    padding: 22px 16px 30px;
+  }
+
+  .sidebar-brand {
+    padding-bottom: 14px;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-shell {
+    padding: 20px 16px;
+  }
+
+  .media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+
+/* ==========================================================================
+   Hogwarts Time Page
+   ========================================================================== */
+
+/*
+ * 时光页使用独立的档案卷宗样式。
+ *
+ * 这里取消外层羊皮纸的复杂裁切，避免：
+ *
+ * - 时间线节点被裁掉；
+ * - 异步加载后卡片被截断；
+ * - 年份、月份和记录内容超出纸张边界；
+ * - 时光页与数据加载前的布局不一致。
+ *
+ * 其他页面仍然保留原来的霍格沃茨羊皮纸裁切。
+ */
+.theme-hogwarts .parchment-content:has(.time-page) {
+  clip-path: none !important;
+  overflow: visible !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/*
+ * 时光页不显示普通首页的卷轴装饰。
+ */
+.theme-hogwarts .hogwarts-scroll-shell:has(.time-page)>.scroll-roll,
+.theme-hogwarts .hogwarts-scroll-shell:has(.time-page)>.scroll-roll-top,
+.theme-hogwarts .hogwarts-scroll-shell:has(.time-page)>.scroll-roll-bottom {
+  display: none;
+}
+
+/*
+ * 时光页自身负责绘制档案纸张和边框。
+ */
+.theme-hogwarts .parchment-content:has(.time-page) {
+  padding: 20px;
+}
+
+/* 移动端统计卡片改为单列。 */
+@media (max-width: 700px) {
+  .dashboard-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}

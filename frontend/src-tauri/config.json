@@ -1,0 +1,5 @@
+{
+  "listeners": [{"address": "127.0.0.1", "port": 5555, "https": false}],
+  "db_clients": [{"name": "default", "rdbms": "sqlite3", "filename": "watch_time.db", "is_fast": false, "number_of_connections": 1}],
+  "app": {"number_of_threads": 1, "document_root": "frontend/dist", "home_page": "index.html", "use_implicit_page": true}
+}

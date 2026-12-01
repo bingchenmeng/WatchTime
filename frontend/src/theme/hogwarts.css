@@ -1,0 +1,1155 @@
+/* ==========================================================================
+   Hogwarts Archive — a candlelit manuscript library
+   --------------------------------------------------------------------------
+   A full, self-contained visual system for the "霍格沃茨魔法档案" theme.
+   Scoped to `html[data-theme="hogwarts-archive"]` so it only affects this
+   theme and reaches teleported modals. Loaded AFTER style.css and after
+   component styles, and the attribute selector grants the specificity
+   needed to override scoped (`[data-v-…]`) rules.
+
+   Palette:
+     ink         #2a1e17   manuscript ink (text on parchment)
+     paper       #e9d7af   aged parchment base
+     wood        #1a110d   deepest walnut (sidebar, hero, plaques)
+     gold        #b8893f   foil accents / rules
+     emerald     #3c5a47   primary action
+     aubergine   #5a3d78   secondary (chapter marks)
+     wine        #6e3140   danger/endings
+   ========================================================================== */
+
+/* ─────────────────────────── Tokens ─────────────────────────── */
+html[data-theme="hogwarts-archive"] {
+  --hw-ink: #2a1e17;
+  --hw-ink-soft: #574433;
+  --hw-muted: #7c6547;
+  --hw-paper: #e9d7af;
+  --hw-paper-2: #f4e6c4;
+  --hw-paper-deep: #dcc794;
+  --hw-paper-shadow: #b99a63;
+  --hw-wood: #1a110d;
+  --hw-wood-2: #2c1b13;
+  --hw-leather: #40291c;
+  --hw-gold: #b8893f;
+  --hw-gold-light: #e2c27a;
+  --hw-gold-pale: #f0d9a0;
+  --hw-brass: #8a6a2f;
+  --hw-emerald: #3c5a47;
+  --hw-emerald-2: #53735c;
+  --hw-aubergine: #5a3d78;
+  --hw-wine: #6e3140;
+  --hw-cream: #fff3d3;
+
+  --hw-display: "Palatino Linotype", "Palatino", "Noto Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  --hw-serif: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --hw-sans: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  /* Re-point the semantic variables toward the manuscript look.
+     These live on <html> but most text sits on parchment, so bias to ink. */
+  --text: var(--hw-ink);
+  --text-primary: var(--hw-ink);
+  --text-secondary: var(--hw-ink-soft);
+  --text-tertiary: var(--hw-muted);
+  --bg: var(--hw-paper);
+  --card: var(--hw-paper-2);
+  --border: rgba(122, 92, 52, 0.38);
+  --border-light: rgba(122, 92, 52, 0.18);
+  --primary: var(--hw-emerald);
+  --primary-hover: var(--hw-emerald-2);
+  --primary-light: rgba(63, 90, 71, 0.12);
+  --accent: var(--hw-gold);
+  --on-primary: var(--hw-cream);
+  --gold: var(--hw-gold);
+  --gold-light: var(--hw-gold-light);
+
+  color-scheme: dark;
+}
+
+/* ─────────────────────────── Global frame ─────────────────────────── */
+html[data-theme="hogwarts-archive"],
+html[data-theme="hogwarts-archive"] body {
+  background-color: #140d0a;
+}
+
+html[data-theme="hogwarts-archive"] body {
+  font-family: var(--hw-serif);
+  letter-spacing: 0.005em;
+}
+
+/* The dark wood field the parchment scroll rests upon. */
+html[data-theme="hogwarts-archive"] .theme-background {
+  background:
+    radial-gradient(120% 90% at 50% -10%, #2c1a10 0%, #180f0a 55%, #120b08 100%);
+}
+
+html[data-theme="hogwarts-archive"] .theme-background-texture {
+  opacity: 0.5;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(196, 138, 59, 0.10), transparent 42%),
+    radial-gradient(ellipse at 84% 88%, rgba(196, 138, 59, 0.08), transparent 44%),
+    repeating-linear-gradient(96deg, transparent 0 90px, rgba(0, 0, 0, 0.05) 91px, transparent 93px);
+}
+
+html[data-theme="hogwarts-archive"] .theme-background-ambient {
+  background:
+    radial-gradient(70% 60% at 50% 18%, rgba(224, 194, 122, 0.08), transparent 60%);
+}
+
+/* floating magic dust */
+html[data-theme="hogwarts-archive"] .theme-particle {
+  background: radial-gradient(circle, var(--hw-gold-pale) 0%, rgba(224, 194, 122, 0.55) 45%, transparent 72%);
+  border-radius: 50%;
+  box-shadow: 0 0 6px 1px rgba(224, 194, 122, 0.5);
+  animation: hw-dust 9s ease-in-out infinite;
+  animation-delay: calc(var(--particle-index) * -0.7s);
+  opacity: var(--particle-opacity, 0.5);
+}
+
+@keyframes hw-dust {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(3px, -14px) scale(1.15); }
+  50% { transform: translate(-4px, -26px) scale(0.95); }
+  75% { transform: translate(2px, -10px) scale(1.08); }
+}
+
+/* ─────────────────────────── Sidebar ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .desktop-sidebar {
+  color: var(--hw-cream);
+  background:
+    linear-gradient(180deg, #2b1a12 0%, #1b100c 60%, #140c09 100%);
+  border-right: 1px solid rgba(196, 138, 59, 0.28);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="hogwarts-archive"] .desktop-sidebar::after {
+  background: linear-gradient(180deg, transparent, var(--hw-gold), var(--hw-gold-light), var(--hw-gold), transparent);
+  opacity: 0.32;
+  box-shadow: 0 0 12px rgba(224, 194, 122, 0.5);
+}
+
+/* brand / wax seal */
+html[data-theme="hogwarts-archive"] .sidebar-brand {
+  gap: 12px;
+}
+
+html[data-theme="hogwarts-archive"] .brand-seal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--hw-gold-pale);
+  background:
+    radial-gradient(circle at 32% 28%, #6e3140 0%, #4a1f2c 55%, #2a1118 100%);
+  border: 1px solid rgba(224, 194, 122, 0.7);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 3px rgba(224, 194, 122, 0.14),
+    inset 0 0 12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="hogwarts-archive"] .brand-seal svg {
+  width: 26px;
+  height: 26px;
+}
+
+html[data-theme="hogwarts-archive"] .brand-text strong {
+  color: var(--hw-cream);
+  font-family: var(--hw-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="hogwarts-archive"] .brand-text small {
+  margin-top: 5px;
+  color: #c2a06a;
+  font-family: var(--hw-serif);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+
+/* nav labels + links */
+html[data-theme="hogwarts-archive"] .sidebar-label {
+  color: #8f7a58;
+  font-family: var(--hw-sans);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-link {
+  color: #cdbb98;
+  font-family: var(--hw-serif);
+  font-size: 13.5px;
+  border-radius: 8px;
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-link svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: #8f7a58;
+  transition: color 0.18s ease, filter 0.18s ease;
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-link:hover {
+  color: var(--hw-cream);
+  background: rgba(224, 194, 122, 0.08);
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-link:hover svg {
+  color: var(--hw-gold-light);
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-link.active {
+  color: var(--hw-cream);
+  background: linear-gradient(90deg, rgba(196, 138, 59, 0.16), rgba(196, 138, 59, 0.03));
+  box-shadow: inset 3px 0 0 var(--hw-gold-light);
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-link.active svg {
+  color: var(--hw-gold-light);
+  filter: drop-shadow(0 0 4px rgba(224, 194, 122, 0.6));
+}
+
+html[data-theme="hogwarts-archive"] .sidebar-version {
+  color: #6e5c43;
+  font-family: var(--hw-sans);
+}
+
+/* ─────────────────────────── Parchment ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .parchment-content {
+  color: var(--hw-ink);
+  background:
+    linear-gradient(90deg,
+      rgba(112, 73, 35, 0.16) 0%,
+      rgba(247, 226, 177, 0.10) 7%,
+      transparent 18% 82%,
+      rgba(112, 73, 35, 0.13) 94%,
+      rgba(112, 73, 35, 0.16) 100%),
+    linear-gradient(180deg, #efe0bb 0%, #e9d7af 55%, #e2cd9f 100%);
+  border: 1px solid rgba(118, 82, 38, 0.4);
+  box-shadow:
+    0 16px 40px rgba(20, 10, 6, 0.5),
+    inset 0 0 34px rgba(104, 68, 31, 0.10);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content::before {
+  opacity: 0.38;
+}
+
+/* force dark ink across all manuscript text */
+html[data-theme="hogwarts-archive"] .parchment-content,
+html[data-theme="hogwarts-archive"] .parchment-content h1,
+html[data-theme="hogwarts-archive"] .parchment-content h2,
+html[data-theme="hogwarts-archive"] .parchment-content h3,
+html[data-theme="hogwarts-archive"] .parchment-content h4 {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content p,
+html[data-theme="hogwarts-archive"] .parchment-content li {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content .eyebrow,
+html[data-theme="hogwarts-archive"] .parchment-content .section-number,
+html[data-theme="hogwarts-archive"] .parchment-content .section-label,
+html[data-theme="hogwarts-archive"] .parchment-content .time-mark {
+  color: var(--hw-aubergine);
+  font-family: var(--hw-sans);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+/* headings become engraved serif */
+html[data-theme="hogwarts-archive"] .parchment-content h1,
+html[data-theme="hogwarts-archive"] .parchment-content h2,
+html[data-theme="hogwarts-archive"] .parchment-content h3 {
+  font-family: var(--hw-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content h1 {
+  font-size: 32px;
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content h2 {
+  font-size: 22px;
+}
+
+/* ornate chapter divider under section labels */
+html[data-theme="hogwarts-archive"] .section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hw-ink) !important;
+  font-family: var(--hw-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+html[data-theme="hogwarts-archive"] .section-label::before {
+  content: "✦";
+  color: var(--hw-gold);
+  font-size: 13px;
+}
+
+html[data-theme="hogwarts-archive"] .section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hw-gold), transparent);
+  opacity: 0.6;
+}
+
+/* ─────────────────────────── Buttons ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .parchment-content button,
+html[data-theme="hogwarts-archive"] .scroll-modal button {
+  font-family: var(--hw-serif);
+  letter-spacing: 0.03em;
+}
+
+html[data-theme="hogwarts-archive"] .primary-button,
+html[data-theme="hogwarts-archive"] .theme-button-primary {
+  color: var(--hw-cream);
+  background: linear-gradient(180deg, var(--hw-emerald-2), var(--hw-emerald));
+  border-color: rgba(224, 194, 122, 0.55);
+  box-shadow:
+    inset 0 0 0 1px rgba(224, 194, 122, 0.25),
+    0 4px 12px rgba(24, 14, 8, 0.35);
+}
+
+html[data-theme="hogwarts-archive"] .primary-button:hover:not(:disabled),
+html[data-theme="hogwarts-archive"] .theme-button-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #5d8266, var(--hw-emerald));
+  box-shadow:
+    inset 0 0 0 1px rgba(224, 194, 122, 0.4),
+    0 0 18px rgba(224, 194, 122, 0.35);
+}
+
+html[data-theme="hogwarts-archive"] .secondary-button {
+  color: var(--hw-ink-soft);
+  background: var(--hw-paper-2);
+  border-color: rgba(122, 92, 52, 0.4);
+}
+
+html[data-theme="hogwarts-archive"] .secondary-button:hover:not(:disabled) {
+  color: var(--hw-ink);
+  background: var(--hw-paper);
+  border-color: var(--hw-gold);
+}
+
+html[data-theme="hogwarts-archive"] .theme-button-spell {
+  color: var(--hw-aubergine);
+  background: linear-gradient(180deg, #f4e6c4, #e9d7af);
+  border-color: rgba(122, 92, 52, 0.45);
+  box-shadow: 0 3px 10px rgba(24, 14, 8, 0.18);
+}
+
+html[data-theme="hogwarts-archive"] .theme-button-spell:hover:not(:disabled) {
+  color: var(--hw-ink);
+  border-color: var(--hw-gold);
+  box-shadow: 0 0 14px rgba(196, 138, 59, 0.3);
+}
+
+html[data-theme="hogwarts-archive"] .quiet-action,
+html[data-theme="hogwarts-archive"] .quiet-button {
+  color: var(--hw-aubergine);
+}
+
+/* ─────────────────────────── Cards & panels ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .parchment-content .theme-card,
+html[data-theme="hogwarts-archive"] .parchment-content .panel {
+  color: var(--hw-ink);
+  background:
+    linear-gradient(180deg, #f6e9ca 0%, #f0dfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.38);
+  box-shadow:
+    0 8px 22px rgba(66, 42, 18, 0.18),
+    inset 0 0 0 1px rgba(255, 246, 214, 0.4);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content .panel:hover {
+  box-shadow:
+    0 10px 26px rgba(66, 42, 18, 0.24),
+    inset 0 0 0 1px rgba(224, 194, 122, 0.3);
+}
+
+/* gold inner hairline on book cards */
+html[data-theme="hogwarts-archive"] [data-card-style="book"] .theme-card::before,
+html[data-theme="hogwarts-archive"] [data-card-style="book"] .panel::before {
+  border-color: rgba(196, 138, 59, 0.3);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content .panel-heading h2,
+html[data-theme="hogwarts-archive"] .parchment-content .panel-heading h3,
+html[data-theme="hogwarts-archive"] .parchment-content .panel h2,
+html[data-theme="hogwarts-archive"] .parchment-content .panel h3 {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content .panel-description,
+html[data-theme="hogwarts-archive"] .parchment-content .panel-heading p {
+  color: var(--hw-ink-soft);
+}
+
+/* ─────────────────────────── Hero ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .hero-section {
+  position: relative;
+  overflow: hidden;
+  color: var(--hw-cream);
+  background:
+    radial-gradient(90% 120% at 18% 8%, rgba(224, 194, 122, 0.16), transparent 46%),
+    radial-gradient(80% 130% at 88% 100%, rgba(110, 49, 64, 0.35), transparent 55%),
+    linear-gradient(150deg, #2c1b13 0%, #1a110d 55%, #120b08 100%);
+  border: 1px solid rgba(224, 194, 122, 0.4);
+  border-radius: 14px;
+  box-shadow:
+    0 14px 34px rgba(20, 10, 6, 0.45),
+    inset 0 0 0 1px rgba(224, 194, 122, 0.14);
+  padding: 34px 40px;
+}
+
+html[data-theme="hogwarts-archive"] .hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(224, 194, 122, 0.22);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* flickering candle glow */
+html[data-theme="hogwarts-archive"] .hero-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 80% at 78% 22%, rgba(240, 217, 160, 0.16), transparent 55%);
+  mix-blend-mode: screen;
+  animation: hw-candle 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hw-candle {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+html[data-theme="hogwarts-archive"] .hero-content,
+html[data-theme="hogwarts-archive"] .hero-illustration {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="hogwarts-archive"] .hero-emoji {
+  color: var(--hw-gold-light);
+  filter: drop-shadow(0 0 6px rgba(224, 194, 122, 0.6));
+}
+
+html[data-theme="hogwarts-archive"] .hero-section .eyebrow {
+  color: var(--hw-gold-light);
+}
+
+html[data-theme="hogwarts-archive"] .hero-headline,
+html[data-theme="hogwarts-archive"] .hero-greeting {
+  color: var(--hw-cream);
+  font-family: var(--hw-display);
+  font-weight: 600;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="hogwarts-archive"] .hero-verse {
+  color: #d9c49a;
+}
+
+html[data-theme="hogwarts-archive"] .hero-number {
+  color: var(--hw-gold-light);
+  font-family: var(--hw-display);
+  font-size: 1.25em;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="hogwarts-archive"] .hero-ring {
+  border-color: rgba(224, 194, 122, 0.5);
+  box-shadow: inset 0 0 18px rgba(224, 194, 122, 0.15), 0 0 20px rgba(224, 194, 122, 0.12);
+}
+
+html[data-theme="hogwarts-archive"] .hero-ring-text {
+  color: var(--hw-gold-light);
+  font-family: var(--hw-display);
+}
+
+/* ─────────────────────────── Quote card ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .quote-card {
+  position: relative;
+  color: var(--hw-ink);
+  background:
+    radial-gradient(120% 160% at 50% 0%, #f7ebce 0%, #efe0bb 70%);
+  border: 1px solid rgba(122, 92, 52, 0.36);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(66, 42, 18, 0.16);
+}
+
+html[data-theme="hogwarts-archive"] .quote-card blockquote {
+  color: var(--hw-ink);
+  font-family: var(--hw-serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+html[data-theme="hogwarts-archive"] .quote-card blockquote::before {
+  content: "“";
+  color: var(--hw-gold);
+  font-family: var(--hw-display);
+  font-size: 1.6em;
+}
+
+html[data-theme="hogwarts-archive"] .quote-source {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+  letter-spacing: 0.12em;
+}
+
+/* ─────────────────────────── Stat / summary plaques ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .summary-card,
+html[data-theme="hogwarts-archive"] .dashboard-stat-card {
+  color: var(--hw-cream);
+  background:
+    radial-gradient(120% 160% at 18% 0%, rgba(224, 194, 122, 0.12), transparent 46%),
+    linear-gradient(160deg, #322014 0%, #211309 60%, #180e08 100%);
+  border: 1px solid rgba(224, 194, 122, 0.55);
+  border-radius: 12px;
+  box-shadow:
+    0 10px 24px rgba(20, 10, 6, 0.4),
+    inset 0 0 0 1px rgba(224, 194, 122, 0.18);
+}
+
+html[data-theme="hogwarts-archive"] .summary-card::after,
+html[data-theme="hogwarts-archive"] .dashboard-stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(224, 194, 122, 0.26);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+html[data-theme="hogwarts-archive"] .summary-card strong,
+html[data-theme="hogwarts-archive"] .dashboard-stat-card strong {
+  color: var(--hw-cream);
+  font-family: var(--hw-display);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="hogwarts-archive"] .summary-card span,
+html[data-theme="hogwarts-archive"] .dashboard-stat-card span,
+html[data-theme="hogwarts-archive"] .dashboard-stat-card small {
+  color: #d9c49a;
+}
+
+html[data-theme="hogwarts-archive"] .summary-icon {
+  color: var(--hw-gold-light);
+  filter: drop-shadow(0 0 4px rgba(224, 194, 122, 0.5));
+}
+
+html[data-theme="hogwarts-archive"] .summary-card:hover,
+html[data-theme="hogwarts-archive"] .dashboard-stat-card:hover {
+  border-color: var(--hw-gold-light);
+  box-shadow:
+    0 12px 30px rgba(20, 10, 6, 0.5),
+    0 0 20px rgba(224, 194, 122, 0.22),
+    inset 0 0 0 1px rgba(224, 194, 122, 0.28);
+}
+
+/* ─────────────────────────── Continue / recent / want / memory ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .continue-card,
+html[data-theme="hogwarts-archive"] .recent-item,
+html[data-theme="hogwarts-archive"] .want-item,
+html[data-theme="hogwarts-archive"] .quick-nav-card {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(66, 42, 18, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+html[data-theme="hogwarts-archive"] .continue-card:hover,
+html[data-theme="hogwarts-archive"] .recent-item:hover,
+html[data-theme="hogwarts-archive"] .want-item:hover,
+html[data-theme="hogwarts-archive"] .quick-nav-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--hw-gold);
+  box-shadow: 0 12px 24px rgba(66, 42, 18, 0.24), 0 0 14px rgba(224, 194, 122, 0.2);
+}
+
+html[data-theme="hogwarts-archive"] .continue-card strong,
+html[data-theme="hogwarts-archive"] .recent-item strong,
+html[data-theme="hogwarts-archive"] .want-item strong,
+html[data-theme="hogwarts-archive"] .quick-nav-card strong {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .continue-meta,
+html[data-theme="hogwarts-archive"] .recent-info span,
+html[data-theme="hogwarts-archive"] .recent-time,
+html[data-theme="hogwarts-archive"] .want-info span,
+html[data-theme="hogwarts-archive"] .quick-nav-card small {
+  color: var(--hw-muted);
+}
+
+html[data-theme="hogwarts-archive"] .continue-bar {
+  background: rgba(122, 92, 52, 0.16);
+  border-radius: 999px;
+}
+
+html[data-theme="hogwarts-archive"] .continue-bar span {
+  background: linear-gradient(90deg, var(--hw-emerald), var(--hw-emerald-2));
+  border-radius: 999px;
+}
+
+html[data-theme="hogwarts-archive"] .quick-nav-icon {
+  color: var(--hw-gold);
+}
+
+/* ─────────────────────────── Memory card ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .memory-card {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.36);
+}
+
+html[data-theme="hogwarts-archive"] .memory-info strong,
+html[data-theme="hogwarts-archive"] .memory-content strong {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .memory-time {
+  color: var(--hw-aubergine);
+  font-family: var(--hw-sans);
+  letter-spacing: 0.06em;
+}
+
+html[data-theme="hogwarts-archive"] .memory-notes {
+  color: var(--hw-ink-soft);
+  font-family: var(--hw-serif);
+}
+
+/* ─────────────────────────── Companions ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .companion-rank {
+  color: var(--hw-gold);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .companion-title {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .companion-time {
+  color: var(--hw-muted);
+}
+
+html[data-theme="hogwarts-archive"] .companion-bar-wrapper {
+  background: rgba(122, 92, 52, 0.14);
+}
+
+html[data-theme="hogwarts-archive"] .companion-bar {
+  background: linear-gradient(90deg, var(--hw-brass), var(--hw-gold));
+}
+
+/* ─────────────────────────── Inputs & forms ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .parchment-content input,
+html[data-theme="hogwarts-archive"] .parchment-content textarea,
+html[data-theme="hogwarts-archive"] .parchment-content select,
+html[data-theme="hogwarts-archive"] .scroll-modal input,
+html[data-theme="hogwarts-archive"] .scroll-modal textarea,
+html[data-theme="hogwarts-archive"] .scroll-modal select {
+  color: var(--hw-ink);
+  background: rgba(255, 248, 226, 0.7);
+  border: 1px solid rgba(122, 92, 52, 0.4);
+  border-radius: 8px;
+  font-family: var(--hw-serif);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content input:focus,
+html[data-theme="hogwarts-archive"] .parchment-content textarea:focus,
+html[data-theme="hogwarts-archive"] .parchment-content select:focus,
+html[data-theme="hogwarts-archive"] .scroll-modal input:focus,
+html[data-theme="hogwarts-archive"] .scroll-modal textarea:focus,
+html[data-theme="hogwarts-archive"] .scroll-modal select:focus {
+  border-color: var(--hw-gold);
+  box-shadow: 0 0 0 3px rgba(196, 138, 59, 0.16);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content input::placeholder,
+html[data-theme="hogwarts-archive"] .parchment-content textarea::placeholder {
+  color: var(--hw-muted);
+}
+
+html[data-theme="hogwarts-archive"] .parchment-content label {
+  color: var(--hw-ink-soft);
+  font-family: var(--hw-serif);
+  font-size: 13px;
+}
+
+/* live timer */
+html[data-theme="hogwarts-archive"] .live-timer {
+  color: var(--hw-cream);
+  background: linear-gradient(135deg, var(--hw-emerald), var(--hw-emerald-2));
+  box-shadow: inset 0 0 0 1px rgba(224, 194, 122, 0.25);
+}
+
+html[data-theme="hogwarts-archive"] .timer-value {
+  font-family: var(--hw-display);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="hogwarts-archive"] .timer-dot {
+  background: var(--hw-gold-light);
+}
+
+/* ─────────────────────────── Works page (MediaLibrary) ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .library-panel {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .history-heading h2 {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .status-tab {
+  color: var(--hw-ink-soft);
+  font-family: var(--hw-serif);
+  border: 1px solid rgba(122, 92, 52, 0.32);
+  background: rgba(244, 230, 196, 0.5);
+}
+
+html[data-theme="hogwarts-archive"] .status-tab:hover {
+  border-color: var(--hw-gold);
+}
+
+html[data-theme="hogwarts-archive"] .status-tab.active {
+  color: var(--hw-cream);
+  background: linear-gradient(180deg, var(--hw-emerald-2), var(--hw-emerald));
+  border-color: rgba(224, 194, 122, 0.5);
+}
+
+html[data-theme="hogwarts-archive"] .status-count {
+  color: var(--hw-gold-light);
+  font-family: var(--hw-sans);
+}
+
+html[data-theme="hogwarts-archive"] .media-type-heading {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+  border-bottom: 1px solid rgba(122, 92, 52, 0.22);
+}
+
+html[data-theme="hogwarts-archive"] .media-type-heading span {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+html[data-theme="hogwarts-archive"] .media-card {
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(66, 42, 18, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+html[data-theme="hogwarts-archive"] .media-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--hw-gold);
+  box-shadow: 0 14px 28px rgba(66, 42, 18, 0.26), 0 0 16px rgba(224, 194, 122, 0.22);
+}
+
+html[data-theme="hogwarts-archive"] .media-title {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .media-meta {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+html[data-theme="hogwarts-archive"] .media-card-badge {
+  font-family: var(--hw-sans);
+  letter-spacing: 0.08em;
+  background: rgba(255, 248, 226, 0.8);
+  border: 1px solid rgba(122, 92, 52, 0.4);
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .media-card-badge.watching {
+  color: var(--hw-emerald);
+  border-color: rgba(63, 90, 71, 0.4);
+}
+
+html[data-theme="hogwarts-archive"] .media-card-badge.completed {
+  color: var(--hw-wine);
+  border-color: rgba(110, 49, 64, 0.4);
+}
+
+html[data-theme="hogwarts-archive"] .media-overlay-title {
+  color: var(--hw-cream);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .media-card-overlay {
+  background: linear-gradient(180deg, transparent 30%, rgba(20, 12, 8, 0.82));
+}
+
+html[data-theme="hogwarts-archive"] .compact-item {
+  color: var(--hw-ink);
+  border-bottom: 1px solid rgba(122, 92, 52, 0.14);
+}
+
+html[data-theme="hogwarts-archive"] .compact-title {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .compact-meta,
+html[data-theme="hogwarts-archive"] .compact-type {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+html[data-theme="hogwarts-archive"] .add-form {
+  background: rgba(244, 230, 196, 0.55);
+  border: 1px dashed rgba(122, 92, 52, 0.5);
+}
+
+/* ─────────────────────────── Dashboard ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .dashboard-page h1 {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .dashboard-subtitle {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .dashboard-panel {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.34);
+}
+
+html[data-theme="hogwarts-archive"] .dashboard-panel h2 {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .dashboard-panel-subtitle {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .month-bar,
+html[data-theme="hogwarts-archive"] .breakdown-bar {
+  background: linear-gradient(180deg, var(--hw-gold-light), var(--hw-gold));
+  box-shadow: 0 0 8px rgba(224, 194, 122, 0.3);
+}
+
+html[data-theme="hogwarts-archive"] .month-track,
+html[data-theme="hogwarts-archive"] .breakdown-bar-wrapper {
+  background: rgba(122, 92, 52, 0.12);
+}
+
+html[data-theme="hogwarts-archive"] .breakdown-label {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .breakdown-value {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .breakdown-value small {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+html[data-theme="hogwarts-archive"] .dashboard-empty strong {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .dashboard-empty span {
+  color: var(--hw-muted);
+}
+
+/* ─────────────────────────── Time timeline ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .time-page h1,
+html[data-theme="hogwarts-archive"] .intro-copy h1 {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .intro-copy p:last-child {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .year-number {
+  color: var(--hw-gold);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .year-heading i,
+html[data-theme="hogwarts-archive"] .section-title i {
+  background: linear-gradient(90deg, var(--hw-gold), transparent);
+}
+
+html[data-theme="hogwarts-archive"] .month-label {
+  color: var(--hw-aubergine);
+  font-family: var(--hw-sans);
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="hogwarts-archive"] .time-card {
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(66, 42, 18, 0.16);
+}
+
+html[data-theme="hogwarts-archive"] .time-card:hover {
+  border-color: var(--hw-gold);
+  box-shadow: 0 12px 24px rgba(66, 42, 18, 0.24), 0 0 14px rgba(224, 194, 122, 0.2);
+}
+
+html[data-theme="hogwarts-archive"] .time-card h3 {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .time-card-type,
+html[data-theme="hogwarts-archive"] .timeline-label {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+html[data-theme="hogwarts-archive"] .timeline-node span {
+  background: var(--hw-gold);
+  box-shadow: 0 0 0 3px rgba(196, 138, 59, 0.2);
+}
+
+html[data-theme="hogwarts-archive"] .timeline-node small {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+/* ─────────────────────────── Detail page ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .detail-page h1 {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .detail-description {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .detail-cover {
+  border: 1px solid rgba(196, 138, 59, 0.5);
+  box-shadow: 0 14px 30px rgba(20, 10, 6, 0.4);
+}
+
+html[data-theme="hogwarts-archive"] .work-memory-text {
+  color: var(--hw-ink);
+  font-family: var(--hw-serif);
+  font-style: italic;
+}
+
+html[data-theme="hogwarts-archive"] .archive-companionship > div,
+html[data-theme="hogwarts-archive"] .memory-panel {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.34);
+}
+
+html[data-theme="hogwarts-archive"] .archive-companionship strong {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .archive-companionship span,
+html[data-theme="hogwarts-archive"] .archive-companionship small {
+  color: var(--hw-muted);
+}
+
+html[data-theme="hogwarts-archive"] .archive-date-row {
+  color: var(--hw-ink);
+  border-bottom: 1px solid rgba(122, 92, 52, 0.14);
+}
+
+html[data-theme="hogwarts-archive"] .session-row {
+  border-bottom: 1px solid rgba(122, 92, 52, 0.14);
+}
+
+html[data-theme="hogwarts-archive"] .session-date,
+html[data-theme="hogwarts-archive"] .session-episode {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .time-source-badge {
+  color: var(--hw-muted);
+  font-family: var(--hw-sans);
+}
+
+/* ─────────────────────────── Settings / theme picker ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .settings-card {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #efdfba 100%);
+  border: 1px solid rgba(122, 92, 52, 0.34);
+}
+
+html[data-theme="hogwarts-archive"] .settings-header h1,
+html[data-theme="hogwarts-archive"] .settings-section-heading h2 {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .theme-option {
+  color: var(--hw-ink);
+  background: rgba(244, 230, 196, 0.6);
+  border: 1px solid rgba(122, 92, 52, 0.32);
+}
+
+html[data-theme="hogwarts-archive"] .theme-option:hover,
+html[data-theme="hogwarts-archive"] .theme-option.selected {
+  border-color: var(--hw-gold);
+  box-shadow: 0 0 12px rgba(196, 138, 59, 0.25);
+}
+
+/* ─────────────────────────── Modals ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .scroll-modal-backdrop {
+  background: rgba(12, 7, 5, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+html[data-theme="hogwarts-archive"] .scroll-modal {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f0e0bb, #e6d2a5);
+  border: 1px solid rgba(118, 82, 38, 0.4);
+  box-shadow: 0 24px 60px rgba(12, 7, 5, 0.6);
+}
+
+html[data-theme="hogwarts-archive"] .scroll-modal-content h2,
+html[data-theme="hogwarts-archive"] .scroll-modal-content h1 {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .scroll-modal-content p,
+html[data-theme="hogwarts-archive"] .scroll-modal-content label {
+  color: var(--hw-ink-soft);
+}
+
+/* celebration modal */
+html[data-theme="hogwarts-archive"] .modal-card {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #e9d7af 100%);
+  border: 1px solid rgba(118, 82, 38, 0.42);
+  box-shadow: 0 24px 60px rgba(12, 7, 5, 0.6);
+}
+
+html[data-theme="hogwarts-archive"] .modal-card h2,
+html[data-theme="hogwarts-archive"] .modal-title {
+  color: var(--hw-ink);
+  font-family: var(--hw-display);
+}
+
+html[data-theme="hogwarts-archive"] .modal-stats {
+  color: var(--hw-aubergine);
+  font-family: var(--hw-sans);
+  letter-spacing: 0.1em;
+}
+
+html[data-theme="hogwarts-archive"] .completion-copy {
+  color: var(--hw-ink-soft);
+}
+
+/* global search modal */
+html[data-theme="hogwarts-archive"] .search-modal {
+  color: var(--hw-ink);
+  background: linear-gradient(180deg, #f6e9ca 0%, #e9d7af 100%);
+  border: 1px solid rgba(118, 82, 38, 0.45);
+  box-shadow: 0 24px 60px rgba(12, 7, 5, 0.55);
+}
+
+html[data-theme="hogwarts-archive"] .global-search-input {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .search-result-title {
+  color: var(--hw-ink);
+}
+
+html[data-theme="hogwarts-archive"] .search-result-item:hover,
+html[data-theme="hogwarts-archive"] .search-result-item:focus {
+  background: rgba(196, 138, 59, 0.12);
+}
+
+/* ─────────────────────────── Scrollbar ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .workspace-shell {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(196, 138, 59, 0.4) transparent;
+}
+
+html[data-theme="hogwarts-archive"] .workspace-shell::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+}
+
+html[data-theme="hogwarts-archive"] .workspace-shell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-theme="hogwarts-archive"] .workspace-shell::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--hw-brass), var(--hw-gold));
+  border-radius: 999px;
+}
+
+/* ─────────────────────────── Empty states ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .empty-state strong,
+html[data-theme="hogwarts-archive"] .detail-empty {
+  color: var(--hw-ink-soft);
+}
+
+html[data-theme="hogwarts-archive"] .empty-state span:last-child {
+  color: var(--hw-muted);
+}
+
+/* ─────────────────────────── Transitions ─────────────────────────── */
+html[data-theme="hogwarts-archive"] .fade-enter-active,
+html[data-theme="hogwarts-archive"] .fade-leave-active {
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+html[data-theme="hogwarts-archive"] .fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+html[data-theme="hogwarts-archive"] .fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ─────────────────────────── Reduced motion ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="hogwarts-archive"] .theme-particle,
+  html[data-theme="hogwarts-archive"] .hero-section::after,
+  html[data-theme="hogwarts-archive"] .timer-dot {
+    animation: none !important;
+  }
+
+  html[data-theme="hogwarts-archive"] .continue-card,
+  html[data-theme="hogwarts-archive"] .media-card,
+  html[data-theme="hogwarts-archive"] .recent-item,
+  html[data-theme="hogwarts-archive"] .want-item,
+  html[data-theme="hogwarts-archive"] .quick-nav-card {
+    transition: none !important;
+  }
+}

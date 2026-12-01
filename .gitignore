@@ -1,0 +1,59 @@
+# —— 构建产物 ——
+build/
+build-windows/
+cmake-build*/
+vcpkg_installed/
+*.o
+*.a
+*.so
+*.exe
+*.msi
+
+# —— 数据库（含备份，隐私数据，绝不提交） ——
+*.db
+*.db-shm
+*.db-wal
+*.db.bak-*
+*.db.migrated
+*.db.backup-*
+watchtime.db
+backup/
+
+# —— 前端 ——
+frontend/node_modules/
+frontend/dist/
+frontend/src-tauri/target/
+frontend/CMakeFiles/
+frontend/CMakeCache.txt
+frontend/cmake_install.cmake
+frontend/Makefile
+frontend/WatchTime
+frontend/screenshots/
+frontend/test-results/
+
+# —— 评审临时目录 ——
+.review-runtime/
+
+# —— 日志 ——
+*.log
+
+# —— 个人笔记 ——
+宋家乐-*.md
+
+# —— 误操作产生的文件 ——
+^
+
+# —— IDE / 编辑器 ——
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# —— 系统文件 ——
+.DS_Store
+Thumbs.db
+
+# —— 运行时 ——
+uploads/*
+!uploads/.gitkeep

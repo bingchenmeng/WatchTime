@@ -1,0 +1,1011 @@
+/* ==========================================================================
+   Maid Whale — 云鲸纸面 · an ocean-journal paper surface
+   --------------------------------------------------------------------------
+   A full, self-contained visual system for the "云鲸纸面" theme, recreated
+   from the "DeepSeek 云鲸纸面 / maid-whale" skin: ivory paper, ocean-blue
+   watercolor, hand-drawn irregular corners, and lifted paper shadows.
+   Scoped to `html[data-theme="maid-whale"]` so it only affects this theme and
+   reaches teleported modals. Loaded AFTER style.css and component styles; the
+   attribute selector grants the specificity needed to override scoped rules.
+
+   Palette:
+     paper       #faf7ee   ivory paper (background)
+     paper-deep  #f5f3e9   deeper paper (page wash)
+     card        #fffef9   raised card paper
+     ocean       #5aa7d8   ocean blue (primary action)
+     ocean-deep  #315d78   deep sea (secondary / link text)
+     ink         #243746   ink blue-grey (body text)
+     ink-soft    #486170   soft ink (secondary text)
+     muted       #718692   muted ink (tertiary text)
+     watercolor  #a8d1df   pale watercolor blue (accent)
+     bubble      #e4f1f4   sea-foam bubble (hover washes)
+     coral       #e07a5f   coral (danger / warm accent)
+     ========================================================================== */
+
+/* ─────────────────────────── Tokens ─────────────────────────── */
+html[data-theme="maid-whale"] {
+  --mw-paper: #faf7ee;
+  --mw-paper-deep: #f5f3e9;
+  --mw-card: #fffef9;
+  --mw-ocean: #5aa7d8;
+  --mw-ocean-hover: #4899cb;
+  --mw-ocean-deep: #315d78;
+  --mw-ink: #243746;
+  --mw-ink-soft: #486170;
+  --mw-muted: #718692;
+  --mw-watercolor: #a8d1df;
+  --mw-watercolor-2: #7fb9d0;
+  --mw-bubble: #e4f1f4;
+  --mw-coral: #e07a5f;
+
+  --mw-display: "LXGW WenKai Screen", "STKaiti", "KaiTi", "Noto Serif SC", "Songti SC", serif;
+  --mw-sans: "LXGW WenKai Screen", "Microsoft YaHei UI", "PingFang SC", "Microsoft YaHei", "SimSun", sans-serif;
+
+  /* Re-point the semantic variables toward the ocean-paper look. */
+  --text: var(--mw-ink);
+  --text-primary: var(--mw-ink);
+  --text-secondary: var(--mw-ink-soft);
+  --text-tertiary: var(--mw-muted);
+  --bg: var(--mw-paper);
+  --card: var(--mw-card);
+  --border: rgba(72, 112, 132, 0.28);
+  --border-light: rgba(72, 112, 132, 0.14);
+  --primary: var(--mw-ocean);
+  --primary-hover: var(--mw-ocean-hover);
+  --primary-light: rgba(90, 167, 216, 0.16);
+  --accent: var(--mw-watercolor-2);
+  --on-primary: #fffef9;
+  --gold: var(--mw-ocean);
+  --gold-light: var(--mw-watercolor);
+
+  color-scheme: light;
+}
+
+/* ─────────────────────────── Global frame ─────────────────────────── */
+html[data-theme="maid-whale"],
+html[data-theme="maid-whale"] body {
+  background-color: #f5f1e7;
+}
+
+html[data-theme="maid-whale"] body {
+  font-family: var(--mw-sans);
+  letter-spacing: 0.004em;
+}
+
+/* ivory paper + illustrated ocean backdrop (multiply) + diluted watercolor edges */
+html[data-theme="maid-whale"] .theme-background {
+  background-color: #faf7ee;
+  background-image:
+    linear-gradient(135deg, rgba(250, 247, 238, 0.58), rgba(250, 247, 238, 0.66) 52%, rgba(237, 242, 235, 0.6)),
+    url("/maid-whale/illustrated.webp"),
+    radial-gradient(ellipse at 8% 14%, rgba(146, 192, 208, 0.24), transparent 44%),
+    radial-gradient(ellipse at 92% 88%, rgba(165, 198, 210, 0.22), transparent 40%),
+    linear-gradient(148deg, #faf7ee 0%, #f5f3e9 52%, #eaf0ed 100%);
+  background-size: cover, cover, cover, cover, cover;
+  background-position: center, calc(50% + 140px) calc(50% - 60px), center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: normal, multiply, normal, normal, normal;
+}
+
+/* seamless paper grain (feTurbulence noise tile) */
+html[data-theme="maid-whale"] .theme-background-texture {
+  opacity: 1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.08'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 192px 192px;
+}
+
+/* watercolor pooling washes */
+html[data-theme="maid-whale"] .theme-background-ambient {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(168, 209, 223, 0.22), transparent 46%),
+    radial-gradient(ellipse at 100% 100%, rgba(127, 185, 208, 0.18), transparent 44%);
+}
+
+/* floating sea bubbles */
+html[data-theme="maid-whale"] .theme-particle {
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, rgba(228, 241, 244, 0.9) 40%, rgba(168, 209, 223, 0.55) 100%);
+  border: 1px solid rgba(127, 185, 208, 0.4);
+  box-shadow: 0 0 4px rgba(127, 185, 208, 0.25), inset 0 0 3px rgba(255, 255, 255, 0.5);
+  animation: mw-bubble 12s ease-in-out infinite;
+  animation-delay: calc(var(--particle-index) * -1.1s);
+  opacity: var(--particle-opacity, 0.5);
+}
+
+@keyframes mw-bubble {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(6px, -22px) scale(1.1); }
+  50% { transform: translate(-5px, -44px) scale(0.92); }
+  75% { transform: translate(3px, -16px) scale(1.05); }
+}
+
+/* ─────────────────────────── Sidebar ─────────────────────────── */
+html[data-theme="maid-whale"] .desktop-sidebar {
+  color: var(--mw-ink);
+  background-color: #f3f8fa;
+  background-image:
+    linear-gradient(rgba(245, 246, 236, 0.62), rgba(239, 244, 237, 0.58)),
+    url("/maid-whale/sidebar-ocean.webp");
+  background-size: cover, cover;
+  background-position: center, center bottom;
+  background-repeat: no-repeat, no-repeat;
+  border-right: 1px solid rgba(72, 112, 132, 0.18);
+  box-shadow: 6px 0 18px rgba(55, 75, 83, 0.08);
+}
+
+html[data-theme="maid-whale"] .desktop-sidebar::after {
+  background: linear-gradient(180deg, transparent, var(--mw-watercolor-2), var(--mw-watercolor), transparent);
+  opacity: 0.28;
+  box-shadow: 0 0 10px rgba(127, 185, 208, 0.35);
+}
+
+html[data-theme="maid-whale"] .sidebar-brand {
+  border-bottom: 1px solid rgba(72, 112, 132, 0.16);
+}
+
+html[data-theme="maid-whale"] .brand-seal {
+  background: radial-gradient(circle at 35% 30%, #7fb9d0 0%, #5aa7d8 45%, #315d78 100%);
+  border: 2px solid rgba(255, 254, 249, 0.85);
+  box-shadow: 0 2px 6px rgba(49, 93, 120, 0.3), inset 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme="maid-whale"] .brand-seal svg {
+  color: #fffef9;
+}
+
+html[data-theme="maid-whale"] .brand-text strong {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .brand-text small {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .sidebar-label {
+  color: var(--mw-muted);
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="maid-whale"] .sidebar-link {
+  color: var(--mw-ink-soft);
+  border-radius: 13px 16px 12px 15px;
+}
+
+html[data-theme="maid-whale"] .sidebar-link svg {
+  color: var(--mw-watercolor-2);
+}
+
+html[data-theme="maid-whale"] .sidebar-link:hover {
+  background-color: rgba(168, 209, 223, 0.28);
+  color: var(--mw-ocean-deep);
+}
+
+html[data-theme="maid-whale"] .sidebar-link:hover svg {
+  color: var(--mw-ocean);
+}
+
+html[data-theme="maid-whale"] .sidebar-link.active {
+  background-color: #e1f0f3;
+  color: var(--mw-ocean-deep);
+  box-shadow: inset 3px 0 0 var(--mw-ocean);
+}
+
+html[data-theme="maid-whale"] .sidebar-link.active svg {
+  color: var(--mw-ocean-deep);
+}
+
+html[data-theme="maid-whale"] .sidebar-version {
+  color: var(--mw-muted);
+}
+
+/* ─────────────────────────── Workspace & typography ─────────────────────────── */
+html[data-theme="maid-whale"] .workspace-shell h1,
+html[data-theme="maid-whale"] .workspace-shell h2,
+html[data-theme="maid-whale"] .workspace-shell h3 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+  letter-spacing: 0.015em;
+}
+
+html[data-theme="maid-whale"] .workspace-shell h1 {
+  font-weight: 650;
+}
+
+html[data-theme="maid-whale"] .workspace-shell h2 {
+  font-weight: 620;
+}
+
+html[data-theme="maid-whale"] .section-label {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .section-label::before {
+  background: linear-gradient(90deg, transparent, var(--mw-watercolor-2));
+}
+
+html[data-theme="maid-whale"] .section-label::after {
+  background: linear-gradient(90deg, var(--mw-watercolor-2), transparent);
+}
+
+html[data-theme="maid-whale"] .eyebrow,
+html[data-theme="maid-whale"] .section-number,
+html[data-theme="maid-whale"] .time-mark {
+  color: var(--mw-ocean);
+}
+
+/* ─────────────────────────── Buttons ─────────────────────────── */
+html[data-theme="maid-whale"] .workspace-shell button,
+html[data-theme="maid-whale"] .scroll-modal button {
+  border-radius: 12px 14px 11px 13px;
+}
+
+html[data-theme="maid-whale"] .primary-button,
+html[data-theme="maid-whale"] .theme-button-primary {
+  background: linear-gradient(180deg, #68b2df 0%, #5aa7d8 55%, #4d9aca 100%);
+  color: #fffef9;
+  border: 1px solid rgba(49, 93, 120, 0.2);
+  box-shadow: 1px 2px 0 rgba(49, 93, 120, 0.22), 0 6px 16px rgba(49, 93, 120, 0.16);
+}
+
+html[data-theme="maid-whale"] .primary-button:hover:not(:disabled),
+html[data-theme="maid-whale"] .theme-button-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #72bae6 0%, #4899cb 55%, #4188b5 100%);
+  transform: translateY(-1px);
+  box-shadow: 1px 3px 0 rgba(49, 93, 120, 0.24), 0 9px 20px rgba(49, 93, 120, 0.2);
+}
+
+html[data-theme="maid-whale"] .secondary-button {
+  background: var(--mw-card);
+  color: var(--mw-ocean-deep);
+  border: 1px solid rgba(72, 112, 132, 0.28);
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12);
+}
+
+html[data-theme="maid-whale"] .secondary-button:hover:not(:disabled) {
+  background: #f0f7f9;
+  border-color: var(--mw-watercolor-2);
+  transform: translateY(-1px);
+}
+
+html[data-theme="maid-whale"] .theme-button-spell {
+  background: linear-gradient(180deg, #eaf4f8 0%, #dcecf2 100%);
+  color: var(--mw-ocean-deep);
+  border: 1px solid rgba(127, 185, 208, 0.4);
+}
+
+html[data-theme="maid-whale"] .theme-button-spell:hover:not(:disabled) {
+  background: #e1f0f3;
+  border-color: var(--mw-ocean);
+}
+
+html[data-theme="maid-whale"] .quiet-action,
+html[data-theme="maid-whale"] .quiet-button {
+  color: var(--mw-ocean-deep);
+}
+
+/* ─────────────────────────── Cards & panels ─────────────────────────── */
+html[data-theme="maid-whale"] .workspace-shell .theme-card,
+html[data-theme="maid-whale"] .workspace-shell .panel {
+  background: var(--mw-card);
+  border: 2px solid rgba(72, 112, 132, 0.16);
+  border-image-source: url("/maid-whale/frame-light.webp");
+  border-image-slice: 48 fill;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  border-radius: 19px 22px 18px 21px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12), 2px 5px 12px rgba(55, 75, 83, 0.08);
+}
+
+html[data-theme="maid-whale"] .workspace-shell .panel:hover {
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.16), 3px 9px 20px rgba(55, 75, 83, 0.12);
+}
+
+/* paper grain + edge wash on raised surfaces */
+html[data-theme="maid-whale"] .workspace-shell .panel,
+html[data-theme="maid-whale"] .workspace-shell .theme-card {
+  background-image:
+    radial-gradient(ellipse at 2% 0%, rgba(168, 209, 223, 0.12), transparent 58%),
+    radial-gradient(ellipse at 100% 100%, rgba(165, 198, 210, 0.1), transparent 48%);
+}
+
+html[data-theme="maid-whale"] .workspace-shell .panel-heading h2,
+html[data-theme="maid-whale"] .workspace-shell .panel-heading h3,
+html[data-theme="maid-whale"] .workspace-shell .panel h2,
+html[data-theme="maid-whale"] .workspace-shell .panel h3 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .workspace-shell .panel-description,
+html[data-theme="maid-whale"] .workspace-shell .panel-heading p {
+  color: var(--mw-muted);
+}
+
+/* ─────────────────────────── Home hero ─────────────────────────── */
+html[data-theme="maid-whale"] .hero-section {
+  background:
+    linear-gradient(148deg, rgba(250, 247, 238, 0.92) 0%, rgba(237, 244, 240, 0.9) 52%, rgba(227, 237, 243, 0.94) 100%);
+  border: 2px solid rgba(127, 185, 208, 0.35);
+  border-image-source: url("/maid-whale/frame-light.webp");
+  border-image-slice: 48 fill;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  border-radius: 20px 24px 18px 22px;
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.14), 3px 9px 20px rgba(55, 75, 83, 0.12);
+}
+
+html[data-theme="maid-whale"] .hero-section::before {
+  background: radial-gradient(ellipse at 12% 8%, rgba(168, 209, 223, 0.35), transparent 46%);
+}
+
+html[data-theme="maid-whale"] .hero-section::after {
+  background: radial-gradient(ellipse at 92% 92%, rgba(127, 185, 208, 0.28), transparent 44%);
+}
+
+html[data-theme="maid-whale"] .hero-content,
+html[data-theme="maid-whale"] .hero-illustration {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .hero-emoji {
+  filter: drop-shadow(0 2px 4px rgba(49, 93, 120, 0.2));
+}
+
+html[data-theme="maid-whale"] .hero-section .eyebrow {
+  color: var(--mw-ocean);
+}
+
+html[data-theme="maid-whale"] .hero-headline,
+html[data-theme="maid-whale"] .hero-greeting {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .hero-verse {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .hero-number {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .hero-ring {
+  border-color: rgba(127, 185, 208, 0.5);
+  background: radial-gradient(circle at 40% 30%, #ffffff 0%, #eaf4f8 60%, #dcecf2 100%);
+  box-shadow: inset 0 0 18px rgba(127, 185, 208, 0.3);
+}
+
+html[data-theme="maid-whale"] .hero-ring-text {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+/* ─────────────────────────── Quote card ─────────────────────────── */
+html[data-theme="maid-whale"] .quote-card {
+  background: var(--mw-card);
+  border: 1px solid rgba(127, 185, 208, 0.32);
+  border-radius: 16px 20px 15px 19px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12);
+}
+
+html[data-theme="maid-whale"] .quote-card blockquote {
+  color: var(--mw-ink-soft);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .quote-card blockquote::before {
+  color: var(--mw-watercolor-2);
+}
+
+html[data-theme="maid-whale"] .quote-source {
+  color: var(--mw-muted);
+}
+
+/* ─────────────────────────── Summary / stat cards ─────────────────────────── */
+html[data-theme="maid-whale"] .summary-card,
+html[data-theme="maid-whale"] .dashboard-stat-card {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.16);
+  border-radius: 15px 19px 14px 18px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12), 2px 5px 12px rgba(55, 75, 83, 0.08);
+}
+
+html[data-theme="maid-whale"] .summary-card::after,
+html[data-theme="maid-whale"] .dashboard-stat-card::after {
+  background: linear-gradient(135deg, transparent 45%, rgba(127, 185, 208, 0.4) 50%, transparent 55%);
+}
+
+html[data-theme="maid-whale"] .summary-card strong,
+html[data-theme="maid-whale"] .dashboard-stat-card strong {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .summary-card span,
+html[data-theme="maid-whale"] .dashboard-stat-card span,
+html[data-theme="maid-whale"] .dashboard-stat-card small {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .summary-icon {
+  color: var(--mw-ocean);
+}
+
+html[data-theme="maid-whale"] .summary-card:hover,
+html[data-theme="maid-whale"] .dashboard-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--mw-watercolor-2);
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.16), 3px 9px 20px rgba(55, 75, 83, 0.12);
+}
+
+/* ─────────────────────────── Continue / recent / want / quick-nav ─────────────────────────── */
+html[data-theme="maid-whale"] .continue-card,
+html[data-theme="maid-whale"] .recent-item,
+html[data-theme="maid-whale"] .want-item,
+html[data-theme="maid-whale"] .quick-nav-card {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.14);
+  border-radius: 14px 17px 13px 16px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.1);
+}
+
+html[data-theme="maid-whale"] .continue-card:hover,
+html[data-theme="maid-whale"] .recent-item:hover,
+html[data-theme="maid-whale"] .want-item:hover,
+html[data-theme="maid-whale"] .quick-nav-card:hover {
+  border-color: var(--mw-watercolor-2);
+  transform: translateY(-2px);
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.14), 3px 9px 20px rgba(55, 75, 83, 0.12);
+}
+
+html[data-theme="maid-whale"] .continue-card strong,
+html[data-theme="maid-whale"] .recent-item strong,
+html[data-theme="maid-whale"] .want-item strong,
+html[data-theme="maid-whale"] .quick-nav-card strong {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .continue-meta,
+html[data-theme="maid-whale"] .recent-info span,
+html[data-theme="maid-whale"] .recent-time,
+html[data-theme="maid-whale"] .want-info span,
+html[data-theme="maid-whale"] .quick-nav-card small {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .continue-bar {
+  background: #e4eff3;
+  border-radius: 6px;
+}
+
+html[data-theme="maid-whale"] .continue-bar span {
+  background: linear-gradient(90deg, var(--mw-ocean), var(--mw-watercolor-2));
+}
+
+html[data-theme="maid-whale"] .quick-nav-icon {
+  color: var(--mw-ocean);
+}
+
+/* ─────────────────────────── Memory card ─────────────────────────── */
+html[data-theme="maid-whale"] .memory-card {
+  background: linear-gradient(148deg, #fdfcf6 0%, #f2f7f4 100%);
+  border: 1px solid rgba(127, 185, 208, 0.32);
+  border-radius: 16px 20px 15px 19px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12);
+}
+
+html[data-theme="maid-whale"] .memory-info strong,
+html[data-theme="maid-whale"] .memory-content strong {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .memory-time {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .memory-notes {
+  color: var(--mw-ink-soft);
+}
+
+/* ─────────────────────────── Companions ─────────────────────────── */
+html[data-theme="maid-whale"] .companion-rank {
+  color: var(--mw-ocean);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .companion-title {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .companion-time {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .companion-bar-wrapper {
+  background: #e4eff3;
+}
+
+html[data-theme="maid-whale"] .companion-bar {
+  background: linear-gradient(90deg, var(--mw-ocean), var(--mw-watercolor-2));
+}
+
+/* ─────────────────────────── Inputs ─────────────────────────── */
+html[data-theme="maid-whale"] .workspace-shell input,
+html[data-theme="maid-whale"] .workspace-shell textarea,
+html[data-theme="maid-whale"] .workspace-shell select,
+html[data-theme="maid-whale"] .scroll-modal input,
+html[data-theme="maid-whale"] .scroll-modal textarea,
+html[data-theme="maid-whale"] .scroll-modal select {
+  background-color: #fcf9f0;
+  color: var(--mw-ink);
+  border: 1px solid rgba(72, 112, 132, 0.28);
+  border-radius: 14px 17px 13px 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="maid-whale"] .workspace-shell input:focus,
+html[data-theme="maid-whale"] .workspace-shell textarea:focus,
+html[data-theme="maid-whale"] .workspace-shell select:focus,
+html[data-theme="maid-whale"] .scroll-modal input:focus,
+html[data-theme="maid-whale"] .scroll-modal textarea:focus,
+html[data-theme="maid-whale"] .scroll-modal select:focus {
+  border-color: var(--mw-watercolor-2);
+  box-shadow: 0 0 0 3px rgba(90, 167, 216, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+html[data-theme="maid-whale"] .workspace-shell input::placeholder,
+html[data-theme="maid-whale"] .workspace-shell textarea::placeholder {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .workspace-shell label {
+  color: var(--mw-ink-soft);
+}
+
+/* ─────────────────────────── Watch control ─────────────────────────── */
+html[data-theme="maid-whale"] .live-timer {
+  color: var(--mw-ocean-deep);
+}
+
+html[data-theme="maid-whale"] .timer-value {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .timer-dot {
+  background: var(--mw-ocean);
+  box-shadow: 0 0 6px rgba(90, 167, 216, 0.6);
+}
+
+/* ─────────────────────────── Media library ─────────────────────────── */
+html[data-theme="maid-whale"] .library-panel {
+  background: var(--mw-card);
+}
+
+html[data-theme="maid-whale"] .history-heading h2 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .status-tab {
+  color: var(--mw-ink-soft);
+  border: 1px solid rgba(72, 112, 132, 0.18);
+  border-radius: 12px 14px 11px 13px;
+}
+
+html[data-theme="maid-whale"] .status-tab:hover {
+  background-color: rgba(168, 209, 223, 0.28);
+}
+
+html[data-theme="maid-whale"] .status-tab.active {
+  background: #e1f0f3;
+  color: var(--mw-ocean-deep);
+  border-color: var(--mw-watercolor-2);
+}
+
+html[data-theme="maid-whale"] .status-count {
+  background: rgba(90, 167, 216, 0.18);
+  color: var(--mw-ocean-deep);
+}
+
+html[data-theme="maid-whale"] .media-type-heading {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .media-type-heading span {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .media-card {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.14);
+  border-radius: 14px 17px 13px 16px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.1);
+}
+
+html[data-theme="maid-whale"] .media-card:hover {
+  border-color: var(--mw-watercolor-2);
+  transform: translateY(-2px);
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.14), 3px 9px 20px rgba(55, 75, 83, 0.12);
+}
+
+html[data-theme="maid-whale"] .media-title {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .media-meta {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .media-card-badge {
+  background: rgba(90, 167, 216, 0.9);
+  color: #fffef9;
+}
+
+html[data-theme="maid-whale"] .media-card-badge.watching {
+  background: rgba(90, 167, 216, 0.92);
+}
+
+html[data-theme="maid-whale"] .media-card-badge.completed {
+  background: rgba(111, 154, 114, 0.9);
+}
+
+html[data-theme="maid-whale"] .media-overlay-title {
+  color: #fffef9;
+}
+
+html[data-theme="maid-whale"] .media-card-overlay {
+  background: linear-gradient(180deg, transparent, rgba(36, 55, 70, 0.72));
+}
+
+html[data-theme="maid-whale"] .compact-item {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.14);
+  border-radius: 13px 16px 12px 15px;
+}
+
+html[data-theme="maid-whale"] .compact-title {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .compact-meta,
+html[data-theme="maid-whale"] .compact-type {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .add-form {
+  background: #f6f9f6;
+  border: 1px dashed rgba(72, 112, 132, 0.3);
+  border-radius: 15px 18px 14px 17px;
+}
+
+/* ─────────────────────────── Dashboard ─────────────────────────── */
+html[data-theme="maid-whale"] .dashboard-page h1 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .dashboard-subtitle {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .dashboard-panel {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.16);
+  border-radius: 15px 19px 14px 18px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12);
+}
+
+html[data-theme="maid-whale"] .dashboard-panel h2 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .dashboard-panel-subtitle {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .month-bar,
+html[data-theme="maid-whale"] .breakdown-bar {
+  background: linear-gradient(180deg, #68b2df, var(--mw-ocean));
+  border-radius: 6px 6px 4px 4px;
+}
+
+html[data-theme="maid-whale"] .month-track,
+html[data-theme="maid-whale"] .breakdown-bar-wrapper {
+  background: #e4eff3;
+  border-radius: 6px;
+}
+
+html[data-theme="maid-whale"] .breakdown-label {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .breakdown-value {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .breakdown-value small {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .dashboard-empty strong {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .dashboard-empty span {
+  color: var(--mw-muted);
+}
+
+/* ─────────────────────────── Media time (timeline) ─────────────────────────── */
+html[data-theme="maid-whale"] .time-page h1,
+html[data-theme="maid-whale"] .intro-copy h1 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .intro-copy p:last-child {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .year-number {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .year-heading i,
+html[data-theme="maid-whale"] .section-title i {
+  color: var(--mw-ocean);
+}
+
+html[data-theme="maid-whale"] .month-label {
+  color: var(--mw-ocean);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .time-card {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.14);
+  border-radius: 14px 17px 13px 16px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.1);
+}
+
+html[data-theme="maid-whale"] .time-card:hover {
+  border-color: var(--mw-watercolor-2);
+  transform: translateY(-2px);
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.14), 3px 9px 20px rgba(55, 75, 83, 0.12);
+}
+
+html[data-theme="maid-whale"] .time-card h3 {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .time-card-type,
+html[data-theme="maid-whale"] .timeline-label {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .timeline-node span {
+  background: var(--mw-ocean);
+  box-shadow: 0 0 0 3px rgba(90, 167, 216, 0.22);
+}
+
+html[data-theme="maid-whale"] .timeline-node small {
+  color: var(--mw-muted);
+}
+
+/* ─────────────────────────── Media detail ─────────────────────────── */
+html[data-theme="maid-whale"] .detail-page h1 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .detail-description {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .detail-cover {
+  border: 2px solid rgba(127, 185, 208, 0.45);
+  border-radius: 16px 20px 15px 19px;
+  box-shadow: 1px 3px 0 rgba(92, 110, 113, 0.14), 3px 9px 20px rgba(55, 75, 83, 0.14);
+}
+
+html[data-theme="maid-whale"] .work-memory-text {
+  color: var(--mw-ink-soft);
+  background: #f6f9f6;
+  border-left: 3px solid var(--mw-watercolor-2);
+}
+
+html[data-theme="maid-whale"] .archive-companionship > div,
+html[data-theme="maid-whale"] .memory-panel {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.16);
+  border-radius: 15px 19px 14px 18px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12);
+}
+
+html[data-theme="maid-whale"] .archive-companionship strong {
+  color: var(--mw-ocean-deep);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .archive-companionship span,
+html[data-theme="maid-whale"] .archive-companionship small {
+  color: var(--mw-muted);
+}
+
+html[data-theme="maid-whale"] .archive-date-row {
+  color: var(--mw-ink-soft);
+  border-bottom: 1px solid rgba(72, 112, 132, 0.1);
+}
+
+html[data-theme="maid-whale"] .session-row {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .session-date,
+html[data-theme="maid-whale"] .session-episode {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .time-source-badge {
+  background: #e1f0f3;
+  color: var(--mw-ocean-deep);
+  border-radius: 10px;
+}
+
+/* ─────────────────────────── Settings ─────────────────────────── */
+html[data-theme="maid-whale"] .settings-card {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.16);
+  border-radius: 15px 19px 14px 18px;
+  box-shadow: 1px 2px 0 rgba(92, 110, 113, 0.12);
+}
+
+html[data-theme="maid-whale"] .settings-header h1,
+html[data-theme="maid-whale"] .settings-section-heading h2 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .theme-option {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.14);
+  border-radius: 13px 16px 12px 15px;
+}
+
+html[data-theme="maid-whale"] .theme-option:hover,
+html[data-theme="maid-whale"] .theme-option.selected {
+  border-color: var(--mw-ocean);
+  box-shadow: 0 0 0 2px rgba(90, 167, 216, 0.18);
+}
+
+/* ─────────────────────────── Modals ─────────────────────────── */
+html[data-theme="maid-whale"] .scroll-modal-backdrop {
+  background: rgba(36, 55, 70, 0.42);
+}
+
+html[data-theme="maid-whale"] .scroll-modal {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.2);
+  border-radius: 18px 22px 17px 20px;
+  box-shadow: 0 24px 72px rgba(36, 55, 70, 0.2);
+}
+
+html[data-theme="maid-whale"] .scroll-modal-content h2,
+html[data-theme="maid-whale"] .scroll-modal-content h1 {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .scroll-modal-content p,
+html[data-theme="maid-whale"] .scroll-modal-content label {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .modal-card {
+  background: var(--mw-card);
+  border: 2px solid rgba(72, 112, 132, 0.2);
+  border-image-source: url("/maid-whale/frame-light.webp");
+  border-image-slice: 48 fill;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  border-radius: 18px 22px 17px 20px;
+  box-shadow: 0 24px 72px rgba(36, 55, 70, 0.2);
+}
+
+html[data-theme="maid-whale"] .modal-card h2,
+html[data-theme="maid-whale"] .modal-title {
+  color: var(--mw-ink);
+  font-family: var(--mw-display);
+}
+
+html[data-theme="maid-whale"] .modal-stats {
+  color: var(--mw-ocean-deep);
+}
+
+html[data-theme="maid-whale"] .completion-copy {
+  color: var(--mw-muted);
+}
+
+/* global search modal */
+html[data-theme="maid-whale"] .search-modal {
+  background: var(--mw-card);
+  border: 1px solid rgba(72, 112, 132, 0.2);
+  border-radius: 16px 20px 15px 19px;
+  box-shadow: 0 24px 72px rgba(36, 55, 70, 0.2);
+}
+
+html[data-theme="maid-whale"] .global-search-input {
+  background: #fcf9f0;
+  color: var(--mw-ink);
+  border-radius: 12px 14px 11px 13px;
+}
+
+html[data-theme="maid-whale"] .search-result-title {
+  color: var(--mw-ink);
+}
+
+html[data-theme="maid-whale"] .search-result-item:hover,
+html[data-theme="maid-whale"] .search-result-item:focus {
+  background: #eaf4f8;
+}
+
+/* ─────────────────────────── Scrollbar ─────────────────────────── */
+html[data-theme="maid-whale"] .workspace-shell {
+  scrollbar-color: var(--mw-watercolor-2) transparent;
+}
+
+html[data-theme="maid-whale"] .workspace-shell::-webkit-scrollbar {
+  width: 10px;
+}
+
+html[data-theme="maid-whale"] .workspace-shell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-theme="maid-whale"] .workspace-shell::-webkit-scrollbar-thumb {
+  background: var(--mw-watercolor-2);
+  border-radius: 8px;
+}
+
+/* ─────────────────────────── Empty states ─────────────────────────── */
+html[data-theme="maid-whale"] .empty-state strong,
+html[data-theme="maid-whale"] .detail-empty {
+  color: var(--mw-ink-soft);
+}
+
+html[data-theme="maid-whale"] .empty-state span:last-child {
+  color: var(--mw-muted);
+}
+
+/* ─────────────────────────── Page transition ─────────────────────────── */
+html[data-theme="maid-whale"] .fade-enter-active,
+html[data-theme="maid-whale"] .fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+html[data-theme="maid-whale"] .fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+html[data-theme="maid-whale"] .fade-leave-to {
+  opacity: 0;
+}
+
+/* ─────────────────────────── Reduced motion ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="maid-whale"] .theme-particle,
+  html[data-theme="maid-whale"] .fade-enter-active,
+  html[data-theme="maid-whale"] .fade-leave-active {
+    animation: none;
+    transition: none;
+  }
+}

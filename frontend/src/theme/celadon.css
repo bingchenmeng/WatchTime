@@ -1,0 +1,1122 @@
+/* ==========================================================================
+   Celadon Gilt — 青瓷鎏金 · a glazed celadon porcelain archive
+   --------------------------------------------------------------------------
+   A full, self-contained visual system for the "青瓷鎏金" theme.
+   Scoped to `html[data-theme="celadon-gilt"]` so it only affects this theme
+   and reaches teleported modals. Loaded AFTER style.css and component styles;
+   the attribute selector grants the specificity needed to override scoped
+   (`[data-v-…]`) rules.
+
+   Palette:
+     glaze       #16343a   celadon glaze (card surface)
+     glaze-deep  #0b1f24   deepest night-sea celadon (background)
+     jade        #3f7d7a   celadon green (primary action)
+     gold        #d4a94e   gilt tracing (accents / rules)
+     cinnabar    #b0553c   vermilion seal (secondary / endings)
+     porcelain   #eef4ea   porcelain white (text)
+   ========================================================================== */
+
+/* ─────────────────────────── Tokens ─────────────────────────── */
+html[data-theme="celadon-gilt"] {
+  --cd-ink: #eef4ea;
+  --cd-ink-soft: #c3d2ca;
+  --cd-muted: #8aa49c;
+  --cd-bg: #0b1f24;
+  --cd-bg-2: #0f282e;
+  --cd-surface: #16343a;
+  --cd-surface-2: #1c3d44;
+  --cd-glaze: #21454c;
+  --cd-jade: #3f7d7a;
+  --cd-jade-2: #52908c;
+  --cd-gold: #d4a94e;
+  --cd-gold-light: #e8c878;
+  --cd-gold-pale: #f2dca0;
+  --cd-cinnabar: #b0553c;
+  --cd-porcelain: #eef4ea;
+
+  --cd-display: "STKaiti", "KaiTi", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --cd-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --cd-sans: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+
+  /* Re-point the semantic variables toward the porcelain look. */
+  --text: var(--cd-ink);
+  --text-primary: var(--cd-ink);
+  --text-secondary: var(--cd-ink-soft);
+  --text-tertiary: var(--cd-muted);
+  --bg: var(--cd-bg);
+  --card: var(--cd-surface);
+  --border: rgba(120, 168, 156, 0.26);
+  --border-light: rgba(120, 168, 156, 0.14);
+  --primary: var(--cd-jade);
+  --primary-hover: var(--cd-jade-2);
+  --primary-light: rgba(63, 125, 122, 0.16);
+  --accent: var(--cd-gold);
+  --on-primary: #fff8e8;
+  --gold: var(--cd-gold);
+  --gold-light: var(--cd-gold-light);
+
+  color-scheme: dark;
+}
+
+/* ─────────────────────────── Global frame ─────────────────────────── */
+html[data-theme="celadon-gilt"],
+html[data-theme="celadon-gilt"] body {
+  background-color: #07161a;
+}
+
+html[data-theme="celadon-gilt"] body {
+  font-family: var(--cd-sans);
+  letter-spacing: 0.004em;
+}
+
+/* the deep celadon field */
+html[data-theme="celadon-gilt"] .theme-background {
+  background:
+    radial-gradient(130% 90% at 50% -12%, #123037 0%, #0b1f24 52%, #07161a 100%);
+}
+
+html[data-theme="celadon-gilt"] .theme-background-texture {
+  opacity: 0.55;
+  background:
+    radial-gradient(ellipse at 16% 10%, rgba(212, 169, 78, 0.10), transparent 44%),
+    radial-gradient(ellipse at 86% 90%, rgba(63, 125, 122, 0.14), transparent 46%),
+    repeating-linear-gradient(94deg, transparent 0 96px, rgba(255, 255, 255, 0.015) 97px, transparent 99px);
+}
+
+html[data-theme="celadon-gilt"] .theme-background-ambient {
+  background:
+    radial-gradient(70% 58% at 50% 16%, rgba(82, 144, 140, 0.10), transparent 62%);
+}
+
+/* floating gilt dust */
+html[data-theme="celadon-gilt"] .theme-particle {
+  background: radial-gradient(circle, var(--cd-gold-pale) 0%, rgba(212, 169, 78, 0.5) 45%, transparent 72%);
+  border-radius: 50%;
+  box-shadow: 0 0 6px 1px rgba(212, 169, 78, 0.45);
+  animation: cd-dust 11s ease-in-out infinite;
+  animation-delay: calc(var(--particle-index) * -0.9s);
+  opacity: var(--particle-opacity, 0.45);
+}
+
+@keyframes cd-dust {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(4px, -16px) scale(1.14); }
+  50% { transform: translate(-5px, -30px) scale(0.94); }
+  75% { transform: translate(3px, -12px) scale(1.06); }
+}
+
+/* ─────────────────────────── Sidebar ─────────────────────────── */
+html[data-theme="celadon-gilt"] .desktop-sidebar {
+  color: var(--cd-ink);
+  background:
+    linear-gradient(180deg, #102a30 0%, #0b1f24 60%, #08171b 100%);
+  border-right: 1px solid rgba(212, 169, 78, 0.22);
+  box-shadow: 8px 0 24px rgba(2, 10, 12, 0.5);
+}
+
+html[data-theme="celadon-gilt"] .desktop-sidebar::after {
+  background: linear-gradient(180deg, transparent, var(--cd-gold), var(--cd-gold-light), var(--cd-gold), transparent);
+  opacity: 0.28;
+  box-shadow: 0 0 12px rgba(232, 200, 120, 0.4);
+}
+
+/* brand / seal */
+html[data-theme="celadon-gilt"] .sidebar-brand {
+  gap: 12px;
+}
+
+html[data-theme="celadon-gilt"] .brand-seal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--cd-gold-pale);
+  background:
+    radial-gradient(circle at 32% 28%, #9c4a33 0%, #6f3222 55%, #381811 100%);
+  border: 1px solid rgba(232, 200, 120, 0.6);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 3px rgba(232, 200, 120, 0.12),
+    inset 0 0 12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="celadon-gilt"] .brand-seal svg {
+  width: 26px;
+  height: 26px;
+}
+
+html[data-theme="celadon-gilt"] .brand-text strong {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="celadon-gilt"] .brand-text small {
+  margin-top: 5px;
+  color: #c0a86a;
+  font-family: var(--cd-serif);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+
+/* nav labels + links */
+html[data-theme="celadon-gilt"] .sidebar-label {
+  color: #6f8f86;
+  font-family: var(--cd-sans);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+}
+
+html[data-theme="celadon-gilt"] .sidebar-link {
+  color: #b6c9c0;
+  font-family: var(--cd-sans);
+  font-size: 13.5px;
+  border-radius: 8px;
+}
+
+html[data-theme="celadon-gilt"] .sidebar-link svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: #6f8f86;
+  transition: color 0.18s ease, filter 0.18s ease;
+}
+
+html[data-theme="celadon-gilt"] .sidebar-link:hover {
+  color: var(--cd-ink);
+  background: rgba(212, 169, 78, 0.08);
+}
+
+html[data-theme="celadon-gilt"] .sidebar-link:hover svg {
+  color: var(--cd-gold-light);
+}
+
+html[data-theme="celadon-gilt"] .sidebar-link.active {
+  color: var(--cd-ink);
+  background: linear-gradient(90deg, rgba(212, 169, 78, 0.14), rgba(212, 169, 78, 0.02));
+  box-shadow: inset 3px 0 0 var(--cd-gold-light);
+}
+
+html[data-theme="celadon-gilt"] .sidebar-link.active svg {
+  color: var(--cd-gold-light);
+  filter: drop-shadow(0 0 4px rgba(232, 200, 120, 0.55));
+}
+
+html[data-theme="celadon-gilt"] .sidebar-version {
+  color: #55706a;
+  font-family: var(--cd-sans);
+}
+
+/* ─────────────────────────── Content shell ─────────────────────────── */
+html[data-theme="celadon-gilt"] .workspace-shell {
+  color: var(--cd-ink);
+}
+
+/* headings become engraved serif */
+html[data-theme="celadon-gilt"] .workspace-shell h1,
+html[data-theme="celadon-gilt"] .workspace-shell h2,
+html[data-theme="celadon-gilt"] .workspace-shell h3 {
+  font-family: var(--cd-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell h1 {
+  font-size: 30px;
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell h2 {
+  font-size: 21px;
+}
+
+/* section labels carry gilt rules */
+html[data-theme="celadon-gilt"] .section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cd-ink) !important;
+  font-family: var(--cd-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+html[data-theme="celadon-gilt"] .section-label::before {
+  content: "❖";
+  color: var(--cd-gold);
+  font-size: 12px;
+}
+
+html[data-theme="celadon-gilt"] .section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cd-gold), transparent);
+  opacity: 0.55;
+}
+
+html[data-theme="celadon-gilt"] .eyebrow,
+html[data-theme="celadon-gilt"] .section-number,
+html[data-theme="celadon-gilt"] .time-mark {
+  color: var(--cd-gold);
+  font-family: var(--cd-sans);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+/* ─────────────────────────── Buttons ─────────────────────────── */
+html[data-theme="celadon-gilt"] .workspace-shell button,
+html[data-theme="celadon-gilt"] .scroll-modal button {
+  font-family: var(--cd-sans);
+  letter-spacing: 0.03em;
+}
+
+html[data-theme="celadon-gilt"] .primary-button,
+html[data-theme="celadon-gilt"] .theme-button-primary {
+  color: #fff8e8;
+  background: linear-gradient(180deg, var(--cd-jade-2), var(--cd-jade));
+  border-color: rgba(232, 200, 120, 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 200, 120, 0.22),
+    0 4px 12px rgba(2, 10, 12, 0.35);
+}
+
+html[data-theme="celadon-gilt"] .primary-button:hover:not(:disabled),
+html[data-theme="celadon-gilt"] .theme-button-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #5b9c98, var(--cd-jade));
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 200, 120, 0.38),
+    0 0 18px rgba(232, 200, 120, 0.3);
+}
+
+html[data-theme="celadon-gilt"] .secondary-button {
+  color: var(--cd-ink-soft);
+  background: var(--cd-surface-2);
+  border-color: rgba(120, 168, 156, 0.32);
+}
+
+html[data-theme="celadon-gilt"] .secondary-button:hover:not(:disabled) {
+  color: var(--cd-ink);
+  background: var(--cd-glaze);
+  border-color: var(--cd-gold);
+}
+
+html[data-theme="celadon-gilt"] .theme-button-spell {
+  color: var(--cd-cinnabar);
+  background: linear-gradient(180deg, var(--cd-surface-2), var(--cd-surface));
+  border-color: rgba(232, 200, 120, 0.38);
+  box-shadow: 0 3px 10px rgba(2, 10, 12, 0.25);
+}
+
+html[data-theme="celadon-gilt"] .theme-button-spell:hover:not(:disabled) {
+  color: var(--cd-ink);
+  border-color: var(--cd-gold);
+  box-shadow: 0 0 14px rgba(212, 169, 78, 0.28);
+}
+
+html[data-theme="celadon-gilt"] .quiet-action,
+html[data-theme="celadon-gilt"] .quiet-button {
+  color: var(--cd-gold);
+}
+
+/* ─────────────────────────── Cards & panels ─────────────────────────── */
+html[data-theme="celadon-gilt"] .workspace-shell .theme-card,
+html[data-theme="celadon-gilt"] .workspace-shell .panel {
+  color: var(--cd-ink);
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 22px rgba(2, 10, 12, 0.4);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell .panel:hover {
+  border-color: rgba(212, 169, 78, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 10px 26px rgba(2, 10, 12, 0.5);
+}
+
+html[data-theme="celadon-gilt"] [data-card-style="porcelain"] .theme-card::before,
+html[data-theme="celadon-gilt"] [data-card-style="porcelain"] .panel::before {
+  border-color: rgba(212, 169, 78, 0.26);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell .panel-heading h2,
+html[data-theme="celadon-gilt"] .workspace-shell .panel-heading h3,
+html[data-theme="celadon-gilt"] .workspace-shell .panel h2,
+html[data-theme="celadon-gilt"] .workspace-shell .panel h3 {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell .panel-description,
+html[data-theme="celadon-gilt"] .workspace-shell .panel-heading p {
+  color: var(--cd-ink-soft);
+}
+
+/* ─────────────────────────── Hero ─────────────────────────── */
+html[data-theme="celadon-gilt"] .hero-section {
+  position: relative;
+  overflow: hidden;
+  color: var(--cd-ink);
+  background:
+    radial-gradient(90% 120% at 16% 6%, rgba(212, 169, 78, 0.14), transparent 46%),
+    radial-gradient(80% 130% at 88% 100%, rgba(63, 125, 122, 0.35), transparent 55%),
+    linear-gradient(150deg, #14333a 0%, #0c2329 55%, #081a1e 100%);
+  border: 1px solid rgba(212, 169, 78, 0.38);
+  border-radius: 14px;
+  box-shadow:
+    0 14px 34px rgba(2, 10, 12, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(212, 169, 78, 0.1);
+  padding: 34px 40px;
+}
+
+html[data-theme="celadon-gilt"] .hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(212, 169, 78, 0.2);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+html[data-theme="celadon-gilt"] .hero-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 80% at 78% 22%, rgba(232, 200, 120, 0.14), transparent 55%);
+  mix-blend-mode: screen;
+  animation: cd-glaze 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cd-glaze {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+html[data-theme="celadon-gilt"] .hero-content,
+html[data-theme="celadon-gilt"] .hero-illustration {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="celadon-gilt"] .hero-emoji {
+  color: var(--cd-gold-light);
+  filter: drop-shadow(0 0 6px rgba(232, 200, 120, 0.55));
+}
+
+html[data-theme="celadon-gilt"] .hero-section .eyebrow {
+  color: var(--cd-gold-light);
+}
+
+html[data-theme="celadon-gilt"] .hero-headline,
+html[data-theme="celadon-gilt"] .hero-greeting {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+  font-weight: 600;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="celadon-gilt"] .hero-verse {
+  color: #c8d8d0;
+}
+
+html[data-theme="celadon-gilt"] .hero-number {
+  color: var(--cd-gold-light);
+  font-family: var(--cd-display);
+  font-size: 1.25em;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="celadon-gilt"] .hero-ring {
+  border-color: rgba(232, 200, 120, 0.45);
+  box-shadow: inset 0 0 18px rgba(232, 200, 120, 0.13), 0 0 20px rgba(232, 200, 120, 0.1);
+}
+
+html[data-theme="celadon-gilt"] .hero-ring-text {
+  color: var(--cd-gold-light);
+  font-family: var(--cd-display);
+}
+
+/* ─────────────────────────── Quote card ─────────────────────────── */
+html[data-theme="celadon-gilt"] .quote-card {
+  position: relative;
+  color: var(--cd-ink);
+  background:
+    radial-gradient(120% 160% at 50% 0%, #21454c 0%, #16343a 72%);
+  border: 1px solid rgba(212, 169, 78, 0.3);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 20px rgba(2, 10, 12, 0.4);
+}
+
+html[data-theme="celadon-gilt"] .quote-card blockquote {
+  color: var(--cd-ink);
+  font-family: var(--cd-serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+html[data-theme="celadon-gilt"] .quote-card blockquote::before {
+  content: "“";
+  color: var(--cd-gold);
+  font-family: var(--cd-display);
+  font-size: 1.6em;
+}
+
+html[data-theme="celadon-gilt"] .quote-source {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+  letter-spacing: 0.12em;
+}
+
+/* ─────────────────────────── Stat / summary plaques ─────────────────────────── */
+html[data-theme="celadon-gilt"] .summary-card,
+html[data-theme="celadon-gilt"] .dashboard-stat-card {
+  color: var(--cd-ink);
+  background:
+    radial-gradient(120% 160% at 18% 0%, rgba(212, 169, 78, 0.1), transparent 46%),
+    linear-gradient(160deg, #1a3a41 0%, #112c32 60%, #0b2227 100%);
+  border: 1px solid rgba(212, 169, 78, 0.5);
+  border-radius: 12px;
+  box-shadow:
+    0 10px 24px rgba(2, 10, 12, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 0 1px rgba(212, 169, 78, 0.14);
+}
+
+html[data-theme="celadon-gilt"] .summary-card::after,
+html[data-theme="celadon-gilt"] .dashboard-stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(212, 169, 78, 0.22);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+html[data-theme="celadon-gilt"] .summary-card strong,
+html[data-theme="celadon-gilt"] .dashboard-stat-card strong {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="celadon-gilt"] .summary-card span,
+html[data-theme="celadon-gilt"] .dashboard-stat-card span,
+html[data-theme="celadon-gilt"] .dashboard-stat-card small {
+  color: #c8d8d0;
+}
+
+html[data-theme="celadon-gilt"] .summary-icon {
+  color: var(--cd-gold-light);
+  filter: drop-shadow(0 0 4px rgba(232, 200, 120, 0.45));
+}
+
+html[data-theme="celadon-gilt"] .summary-card:hover,
+html[data-theme="celadon-gilt"] .dashboard-stat-card:hover {
+  border-color: var(--cd-gold-light);
+  box-shadow:
+    0 12px 30px rgba(2, 10, 12, 0.55),
+    0 0 20px rgba(232, 200, 120, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(212, 169, 78, 0.24);
+}
+
+/* ─────────────────────────── Continue / recent / want / memory ─────────────────────────── */
+html[data-theme="celadon-gilt"] .continue-card,
+html[data-theme="celadon-gilt"] .recent-item,
+html[data-theme="celadon-gilt"] .want-item,
+html[data-theme="celadon-gilt"] .quick-nav-card {
+  color: var(--cd-ink);
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 16px rgba(2, 10, 12, 0.4);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+html[data-theme="celadon-gilt"] .continue-card:hover,
+html[data-theme="celadon-gilt"] .recent-item:hover,
+html[data-theme="celadon-gilt"] .want-item:hover,
+html[data-theme="celadon-gilt"] .quick-nav-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cd-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 24px rgba(2, 10, 12, 0.5), 0 0 14px rgba(232, 200, 120, 0.16);
+}
+
+html[data-theme="celadon-gilt"] .continue-card strong,
+html[data-theme="celadon-gilt"] .recent-item strong,
+html[data-theme="celadon-gilt"] .want-item strong,
+html[data-theme="celadon-gilt"] .quick-nav-card strong {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .continue-meta,
+html[data-theme="celadon-gilt"] .recent-info span,
+html[data-theme="celadon-gilt"] .recent-time,
+html[data-theme="celadon-gilt"] .want-info span,
+html[data-theme="celadon-gilt"] .quick-nav-card small {
+  color: var(--cd-muted);
+}
+
+html[data-theme="celadon-gilt"] .continue-bar {
+  background: rgba(120, 168, 156, 0.14);
+  border-radius: 999px;
+}
+
+html[data-theme="celadon-gilt"] .continue-bar span {
+  background: linear-gradient(90deg, var(--cd-jade), var(--cd-jade-2));
+  border-radius: 999px;
+}
+
+html[data-theme="celadon-gilt"] .quick-nav-icon {
+  color: var(--cd-gold);
+}
+
+/* ─────────────────────────── Memory card ─────────────────────────── */
+html[data-theme="celadon-gilt"] .memory-card {
+  color: var(--cd-ink);
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(212, 169, 78, 0.28);
+}
+
+html[data-theme="celadon-gilt"] .memory-info strong,
+html[data-theme="celadon-gilt"] .memory-content strong {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .memory-time {
+  color: var(--cd-cinnabar);
+  font-family: var(--cd-sans);
+  letter-spacing: 0.06em;
+}
+
+html[data-theme="celadon-gilt"] .memory-notes {
+  color: var(--cd-ink-soft);
+  font-family: var(--cd-serif);
+}
+
+/* ─────────────────────────── Companions ─────────────────────────── */
+html[data-theme="celadon-gilt"] .companion-rank {
+  color: var(--cd-gold);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .companion-title {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .companion-time {
+  color: var(--cd-muted);
+}
+
+html[data-theme="celadon-gilt"] .companion-bar-wrapper {
+  background: rgba(120, 168, 156, 0.12);
+}
+
+html[data-theme="celadon-gilt"] .companion-bar {
+  background: linear-gradient(90deg, #a8894a, var(--cd-gold));
+}
+
+/* ─────────────────────────── Inputs & forms ─────────────────────────── */
+html[data-theme="celadon-gilt"] .workspace-shell input,
+html[data-theme="celadon-gilt"] .workspace-shell textarea,
+html[data-theme="celadon-gilt"] .workspace-shell select,
+html[data-theme="celadon-gilt"] .scroll-modal input,
+html[data-theme="celadon-gilt"] .scroll-modal textarea,
+html[data-theme="celadon-gilt"] .scroll-modal select {
+  color: var(--cd-ink);
+  background: rgba(10, 30, 35, 0.6);
+  border: 1px solid rgba(120, 168, 156, 0.3);
+  border-radius: 8px;
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell input:focus,
+html[data-theme="celadon-gilt"] .workspace-shell textarea:focus,
+html[data-theme="celadon-gilt"] .workspace-shell select:focus,
+html[data-theme="celadon-gilt"] .scroll-modal input:focus,
+html[data-theme="celadon-gilt"] .scroll-modal textarea:focus,
+html[data-theme="celadon-gilt"] .scroll-modal select:focus {
+  border-color: var(--cd-gold);
+  box-shadow: 0 0 0 3px rgba(212, 169, 78, 0.14);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell input::placeholder,
+html[data-theme="celadon-gilt"] .workspace-shell textarea::placeholder {
+  color: var(--cd-muted);
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell label {
+  color: var(--cd-ink-soft);
+  font-family: var(--cd-sans);
+  font-size: 13px;
+}
+
+/* live timer */
+html[data-theme="celadon-gilt"] .live-timer {
+  color: #fff8e8;
+  background: linear-gradient(135deg, var(--cd-jade), var(--cd-jade-2));
+  box-shadow: inset 0 0 0 1px rgba(232, 200, 120, 0.22);
+}
+
+html[data-theme="celadon-gilt"] .timer-value {
+  font-family: var(--cd-display);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="celadon-gilt"] .timer-dot {
+  background: var(--cd-gold-light);
+}
+
+/* ─────────────────────────── Works page (MediaLibrary) ─────────────────────────── */
+html[data-theme="celadon-gilt"] .library-panel {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .history-heading h2 {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .status-tab {
+  color: var(--cd-ink-soft);
+  font-family: var(--cd-sans);
+  border: 1px solid rgba(120, 168, 156, 0.28);
+  background: rgba(28, 61, 68, 0.5);
+}
+
+html[data-theme="celadon-gilt"] .status-tab:hover {
+  border-color: var(--cd-gold);
+}
+
+html[data-theme="celadon-gilt"] .status-tab.active {
+  color: #fff8e8;
+  background: linear-gradient(180deg, var(--cd-jade-2), var(--cd-jade));
+  border-color: rgba(232, 200, 120, 0.45);
+}
+
+html[data-theme="celadon-gilt"] .status-count {
+  color: var(--cd-gold-light);
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .media-type-heading {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+  border-bottom: 1px solid rgba(120, 168, 156, 0.2);
+}
+
+html[data-theme="celadon-gilt"] .media-type-heading span {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .media-card {
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 16px rgba(2, 10, 12, 0.4);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+html[data-theme="celadon-gilt"] .media-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--cd-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 28px rgba(2, 10, 12, 0.5), 0 0 16px rgba(232, 200, 120, 0.18);
+}
+
+html[data-theme="celadon-gilt"] .media-title {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .media-meta {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .media-card-badge {
+  font-family: var(--cd-sans);
+  letter-spacing: 0.08em;
+  background: rgba(12, 32, 37, 0.8);
+  border: 1px solid rgba(120, 168, 156, 0.32);
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .media-card-badge.watching {
+  color: #8fd0b8;
+  border-color: rgba(63, 125, 122, 0.4);
+}
+
+html[data-theme="celadon-gilt"] .media-card-badge.completed {
+  color: var(--cd-cinnabar);
+  border-color: rgba(176, 85, 60, 0.4);
+}
+
+html[data-theme="celadon-gilt"] .media-overlay-title {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .media-card-overlay {
+  background: linear-gradient(180deg, transparent 30%, rgba(5, 16, 19, 0.82));
+}
+
+html[data-theme="celadon-gilt"] .compact-item {
+  color: var(--cd-ink);
+  border-bottom: 1px solid rgba(120, 168, 156, 0.14);
+}
+
+html[data-theme="celadon-gilt"] .compact-title {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .compact-meta,
+html[data-theme="celadon-gilt"] .compact-type {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .add-form {
+  background: rgba(28, 61, 68, 0.45);
+  border: 1px dashed rgba(212, 169, 78, 0.4);
+}
+
+/* ─────────────────────────── Dashboard ─────────────────────────── */
+html[data-theme="celadon-gilt"] .dashboard-page h1 {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .dashboard-subtitle {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .dashboard-panel {
+  color: var(--cd-ink);
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+}
+
+html[data-theme="celadon-gilt"] .dashboard-panel h2 {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .dashboard-panel-subtitle {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .month-bar,
+html[data-theme="celadon-gilt"] .breakdown-bar {
+  background: linear-gradient(180deg, var(--cd-gold-light), var(--cd-gold));
+  box-shadow: 0 0 8px rgba(232, 200, 120, 0.26);
+}
+
+html[data-theme="celadon-gilt"] .month-track,
+html[data-theme="celadon-gilt"] .breakdown-bar-wrapper {
+  background: rgba(120, 168, 156, 0.12);
+}
+
+html[data-theme="celadon-gilt"] .breakdown-label {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .breakdown-value {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .breakdown-value small {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .dashboard-empty strong {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .dashboard-empty span {
+  color: var(--cd-muted);
+}
+
+/* ─────────────────────────── Time timeline ─────────────────────────── */
+html[data-theme="celadon-gilt"] .time-page h1,
+html[data-theme="celadon-gilt"] .intro-copy h1 {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .intro-copy p:last-child {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .year-number {
+  color: var(--cd-gold);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .year-heading i,
+html[data-theme="celadon-gilt"] .section-title i {
+  background: linear-gradient(90deg, var(--cd-gold), transparent);
+}
+
+html[data-theme="celadon-gilt"] .month-label {
+  color: var(--cd-cinnabar);
+  font-family: var(--cd-sans);
+  letter-spacing: 0.14em;
+}
+
+html[data-theme="celadon-gilt"] .time-card {
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 16px rgba(2, 10, 12, 0.4);
+}
+
+html[data-theme="celadon-gilt"] .time-card:hover {
+  border-color: var(--cd-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 24px rgba(2, 10, 12, 0.5), 0 0 14px rgba(232, 200, 120, 0.16);
+}
+
+html[data-theme="celadon-gilt"] .time-card h3 {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .time-card-type,
+html[data-theme="celadon-gilt"] .timeline-label {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+html[data-theme="celadon-gilt"] .timeline-node span {
+  background: var(--cd-gold);
+  box-shadow: 0 0 0 3px rgba(212, 169, 78, 0.18);
+}
+
+html[data-theme="celadon-gilt"] .timeline-node small {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+/* ─────────────────────────── Detail page ─────────────────────────── */
+html[data-theme="celadon-gilt"] .detail-page h1 {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .detail-description {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .detail-cover {
+  border: 1px solid rgba(212, 169, 78, 0.45);
+  box-shadow: 0 14px 30px rgba(2, 10, 12, 0.5);
+}
+
+html[data-theme="celadon-gilt"] .work-memory-text {
+  color: var(--cd-ink);
+  font-family: var(--cd-serif);
+  font-style: italic;
+}
+
+html[data-theme="celadon-gilt"] .archive-companionship > div,
+html[data-theme="celadon-gilt"] .memory-panel {
+  color: var(--cd-ink);
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+}
+
+html[data-theme="celadon-gilt"] .archive-companionship strong {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .archive-companionship span,
+html[data-theme="celadon-gilt"] .archive-companionship small {
+  color: var(--cd-muted);
+}
+
+html[data-theme="celadon-gilt"] .archive-date-row {
+  color: var(--cd-ink);
+  border-bottom: 1px solid rgba(120, 168, 156, 0.14);
+}
+
+html[data-theme="celadon-gilt"] .session-row {
+  border-bottom: 1px solid rgba(120, 168, 156, 0.14);
+}
+
+html[data-theme="celadon-gilt"] .session-date,
+html[data-theme="celadon-gilt"] .session-episode {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .time-source-badge {
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+}
+
+/* ─────────────────────────── Settings / theme picker ─────────────────────────── */
+html[data-theme="celadon-gilt"] .settings-card {
+  color: var(--cd-ink);
+  background: linear-gradient(165deg, #1c3d44 0%, #16343a 48%, #122e33 100%);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+}
+
+html[data-theme="celadon-gilt"] .settings-header h1,
+html[data-theme="celadon-gilt"] .settings-section-heading h2 {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .theme-option {
+  color: var(--cd-ink);
+  background: rgba(28, 61, 68, 0.5);
+  border: 1px solid rgba(120, 168, 156, 0.26);
+}
+
+html[data-theme="celadon-gilt"] .theme-option:hover,
+html[data-theme="celadon-gilt"] .theme-option.selected {
+  border-color: var(--cd-gold);
+  box-shadow: 0 0 12px rgba(212, 169, 78, 0.2);
+}
+
+/* ─────────────────────────── Modals ─────────────────────────── */
+html[data-theme="celadon-gilt"] .scroll-modal-backdrop {
+  background: rgba(4, 12, 14, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+html[data-theme="celadon-gilt"] .scroll-modal {
+  color: var(--cd-ink);
+  background: linear-gradient(170deg, #1e4148 0%, #15343a 100%);
+  border: 1px solid rgba(212, 169, 78, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(2, 10, 12, 0.65);
+}
+
+html[data-theme="celadon-gilt"] .scroll-modal-content h2,
+html[data-theme="celadon-gilt"] .scroll-modal-content h1 {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .scroll-modal-content p,
+html[data-theme="celadon-gilt"] .scroll-modal-content label {
+  color: var(--cd-ink-soft);
+}
+
+/* celebration modal */
+html[data-theme="celadon-gilt"] .modal-card {
+  color: var(--cd-ink);
+  background: linear-gradient(170deg, #1e4148 0%, #16343a 100%);
+  border: 1px solid rgba(212, 169, 78, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(2, 10, 12, 0.65);
+}
+
+html[data-theme="celadon-gilt"] .modal-card h2,
+html[data-theme="celadon-gilt"] .modal-title {
+  color: var(--cd-ink);
+  font-family: var(--cd-display);
+}
+
+html[data-theme="celadon-gilt"] .modal-stats {
+  color: var(--cd-cinnabar);
+  font-family: var(--cd-sans);
+  letter-spacing: 0.1em;
+}
+
+html[data-theme="celadon-gilt"] .completion-copy {
+  color: var(--cd-ink-soft);
+}
+
+/* global search modal */
+html[data-theme="celadon-gilt"] .search-modal {
+  color: var(--cd-ink);
+  background: linear-gradient(170deg, #1e4148 0%, #16343a 100%);
+  border: 1px solid rgba(212, 169, 78, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(2, 10, 12, 0.6);
+}
+
+html[data-theme="celadon-gilt"] .global-search-input {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .search-result-title {
+  color: var(--cd-ink);
+}
+
+html[data-theme="celadon-gilt"] .search-result-item:hover,
+html[data-theme="celadon-gilt"] .search-result-item:focus {
+  background: rgba(212, 169, 78, 0.1);
+}
+
+/* ─────────────────────────── Scrollbar ─────────────────────────── */
+html[data-theme="celadon-gilt"] .workspace-shell {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 169, 78, 0.36) transparent;
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-theme="celadon-gilt"] .workspace-shell::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a8894a, var(--cd-gold));
+  border-radius: 999px;
+}
+
+/* ─────────────────────────── Empty states ─────────────────────────── */
+html[data-theme="celadon-gilt"] .empty-state strong,
+html[data-theme="celadon-gilt"] .detail-empty {
+  color: var(--cd-ink-soft);
+}
+
+html[data-theme="celadon-gilt"] .empty-state span:last-child {
+  color: var(--cd-muted);
+}
+
+/* ─────────────────────────── Transitions ─────────────────────────── */
+html[data-theme="celadon-gilt"] .fade-enter-active,
+html[data-theme="celadon-gilt"] .fade-leave-active {
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+html[data-theme="celadon-gilt"] .fade-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+html[data-theme="celadon-gilt"] .fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ─────────────────────────── Reduced motion ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="celadon-gilt"] .theme-particle,
+  html[data-theme="celadon-gilt"] .hero-section::after,
+  html[data-theme="celadon-gilt"] .timer-dot {
+    animation: none !important;
+  }
+
+  html[data-theme="celadon-gilt"] .continue-card,
+  html[data-theme="celadon-gilt"] .media-card,
+  html[data-theme="celadon-gilt"] .recent-item,
+  html[data-theme="celadon-gilt"] .want-item,
+  html[data-theme="celadon-gilt"] .quick-nav-card {
+    transition: none !important;
+  }
+}

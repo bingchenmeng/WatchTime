@@ -1,0 +1,85 @@
+<script setup>
+import { apiFetch } from "./api"
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import ThemeButton from './components/theme/ThemeButton.vue'
+import ScrollModal from './components/theme/ScrollModal.vue'
+import ThemeCard from './components/theme/ThemeCard.vue'
+
+const route = useRoute()
+const router = useRouter()
+const media = ref(null)
+const sessions = ref([])
+const viewingHistory = ref([])
+const newWatchedDate = ref('')
+const editingHistory = ref(null)
+const loading = ref(true)
+const error = ref('')
+const showSpoilers = ref({})
+const savingMemory = ref(false)
+const memoryError = ref('')
+const editingRecord = ref(null)
+const savingRecord = ref(false)
+const editingMemory = ref(false)
+const memoryDraft = ref({ notes: '', rating: 0, memoryWrittenAt: '' })
+const firstEncounter = computed(() => viewingHistory.value.map(item => item.watchedDate).filter(Boolean).sort()[0] || sessions.value.map(item => item.startTime?.slice(0, 10)).filter(Boolean).sort()[0] || '—')
+const latestEncounter = computed(() => viewingHistory.value.map(item => item.watchedDate).filter(Boolean).sort().at(-1) || sessions.value.map(item => item.startTime?.slice(0, 10)).filter(Boolean).sort().at(-1) || '—')
+
+const totalMinutes = computed(() => sessions.value.reduce((sum, item) => sum + Number(item.duration || 0), 0))
+const rated = computed(() => sessions.value.filter(item => item.rating))
+const averageRating = computed(() => rated.value.length ? (rated.value.reduce((sum, item) => sum + item.rating, 0) / rated.value.length).toFixed(1) : '—')
+function formatDuration(minutes) { const value = Number(minutes) || 0; return value < 60 ? `${value} 分钟` : `${Math.floor(value / 60)} 小时${value % 60 ? ` ${value % 60} 分钟` : ''}` }
+function formatDate(value) { return value ? new Date(value.replace(' ', 'T') + 'Z').toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }) : '—' }
+function timeSourceLabel(source) {
+  const labels = { actual: '⏱ 真实计时', manual: '✏️ 手动填写', estimated: '📐 估算' }
+  return labels[source] || '⏱ 真实计时'
+}
+
+function openMemory() { memoryError.value = ''; memoryDraft.value = { notes: media.value?.notes || '', rating: media.value?.rating || 0, memoryWrittenAt: media.value?.memoryWrittenAt ? media.value.memoryWrittenAt.slice(0, 16) : '' }; editingMemory.value = true }
+function openRecord(item) { editingRecord.value = { ...item, watchedDate: (item.startTime || '').slice(0, 10), startTime: (item.startTime || '').slice(11, 16), endTime: item.endTime ? item.endTime.slice(11, 16) : '', duration: item.duration || 0, timeSource: item.timeSource || 'actual', mediaId: Number(route.params.id) } }
+async function saveRecord() { savingRecord.value = true; try { const r = await apiFetch(`/api/watch/session/${editingRecord.value.id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(editingRecord.value) }); if (!r.ok) throw new Error((await r.json()).message || '记录保存失败'); editingRecord.value=null; await load() } catch(e) { error.value=e.message } finally { savingRecord.value=false } }
+async function saveMemory() {
+  if (editingMemory.value) {
+    savingMemory.value = true; memoryError.value = ''
+    try { const response = await apiFetch(`/api/media/${route.params.id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ ...media.value, notes: memoryDraft.value.notes, memoryWrittenAt: memoryDraft.value.memoryWrittenAt || new Date().toISOString().slice(0,16).replace('T',' ') }) }); const body=await response.json(); if(!response.ok) throw new Error(body.message || '回忆保存失败'); media.value={...media.value,notes:memoryDraft.value.notes,memoryWrittenAt:memoryDraft.value.memoryWrittenAt}; editingMemory.value=false } catch(e){memoryError.value=e.message} finally{savingMemory.value=false} return
+  }
+}
+async function load() {
+  loading.value = true; error.value = ''
+  try {
+    const [mediaResponse, sessionsResponse, historyResponse] = await Promise.all([apiFetch(`/api/media/${route.params.id}`), apiFetch(`/api/media/${route.params.id}/sessions`), apiFetch(`/api/media/${route.params.id}/history`)] )
+    const mediaBody = await mediaResponse.json(); const sessionBody = await sessionsResponse.json(); const historyBody = await historyResponse.json()
+    if (!mediaResponse.ok) throw new Error(mediaBody.message || '作品加载失败')
+    media.value = mediaBody; sessions.value = sessionBody; viewingHistory.value = Array.isArray(historyBody) ? historyBody : []
+  } catch (e) { error.value = e.message } finally { loading.value = false }
+}
+async function addViewingDate() { if (!newWatchedDate.value) return; const r = await apiFetch(`/api/media/${route.params.id}/history`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({watchedDate:newWatchedDate.value}) }); if (r.ok) { newWatchedDate.value=''; await load() } else { error.value=(await r.json()).message || '日期保存失败' } }
+async function removeViewingDate(id) { const r=await apiFetch(`/api/media/${route.params.id}/history/${id}`,{method:'DELETE'}); if(r.ok) await load(); else error.value=(await r.json()).message || '日期删除失败' }
+async function saveHistoryDate() { const r=await apiFetch(`/api/media/${route.params.id}/history/${editingHistory.value.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({watchedDate:editingHistory.value.watchedDate})}); if(r.ok){editingHistory.value=null;await load()}else error.value=(await r.json()).message||'日期修改失败' }
+onMounted(load)
+</script>
+
+<template>
+  <main class="detail-page">
+    <button class="back-button" @click="router.push('/')">← 返回作品</button>
+    <p v-if="error" class="message error">{{ error }}</p>
+    <div v-if="loading" class="detail-empty">正在整理这段回忆…</div>
+    <template v-if="media">
+      <section class="detail-hero">
+        <div class="detail-cover"><img v-if="media.cover" :src="media.cover" :alt="media.title"><span v-else>{{ media.title[0] }}</span></div>
+        <div class="detail-intro"><p class="eyebrow">{{ media.type }} / VIEWING MEMORY</p><h1>{{ media.title }}</h1><p class="detail-description">{{ media.description || '还没有写下这部作品的作品简介。' }}</p><section class="work-memory"><p class="eyebrow">MY MEMORY</p><p v-if="media.notes" class="work-memory-text">{{ media.notes }}</p><p v-else class="detail-empty">还没有留下这部作品的回忆。</p><small v-if="media.memoryWrittenAt">发表于 {{ formatDate(media.memoryWrittenAt) }}</small><ThemeButton variant="spell" @click="openMemory">{{ media.notes ? '编辑我的回忆' : '写下我的回忆' }}</ThemeButton></section><button class="quiet-action" @click="router.push(`/media/${media.id}/edit`)">编辑作品档案</button></div>
+      </section>
+      <section class="archive-companionship"><div><span>第一次遇见</span><strong>{{ firstEncounter }}</strong></div><div><span>最近一次重温</span><strong>{{ latestEncounter }}</strong></div><div><span>累计陪伴时间</span><strong>{{ formatDuration(totalMinutes) }}</strong><small>已记录的实际观看时间</small></div></section>
+      <section class="memory-grid">
+        <ThemeCard variant="archive" class="memory-panel archive-panel"><p class="eyebrow">VIEWING DATES</p><h2>看过的日子</h2><p class="archive-subtitle">这些日子，故事曾经陪你走过。</p><div class="date-add"><input v-model="newWatchedDate" type="date"><ThemeButton variant="spell" @click="addViewingDate">记录新的日子</ThemeButton></div><div class="archive-date-list"><div v-for="item in viewingHistory" :key="`${item.id}-${item.watchedDate}`" class="archive-date-row"><span>✓ {{ item.watchedDate }}</span><div v-if="item.id"><ThemeButton variant="soft" @click="editingHistory={...item}">调整</ThemeButton><ThemeButton variant="soft" @click="removeViewingDate(item.id)">移除</ThemeButton></div></div><p v-if="!viewingHistory.length" class="detail-empty">还没有维护观看日期，可以手动补录过去看过的日子。</p></div></ThemeCard>
+        <ThemeCard variant="archive" class="memory-panel record-panel"><details><summary><span class="eyebrow">VIEWING FACTS</span><strong>观看事实</strong><small>自动记录，可手动修正</small></summary><div class="session-list"><div v-for="item in sessions" :key="item.id" class="session-row"><div><span class="session-date">{{ formatDate(item.startTime) }}</span><strong class="session-episode">第 {{ item.episodeTo || item.episodeFrom || '—' }} 集 · {{ formatDuration(item.duration) }}</strong><span class="time-source-badge" :class="item.timeSource || 'actual'">{{ timeSourceLabel(item.timeSource) }}</span></div><button class="secondary-button subtle-action" @click="openRecord(item)">修正</button></div><p v-if="!sessions.length" class="detail-empty">还没有自动观看事实。</p></div></details></ThemeCard>
+      </section>
+    </template>
+
+    <Teleport to="body"><ScrollModal :open="editingMemory"><form class="memory-modal" @submit.prevent="saveMemory"><p class="eyebrow">MY MEMORY</p><h2>{{ media?.notes ? '编辑我的回忆' : '写下我的回忆' }}</h2><label>回忆内容<textarea v-model="memoryDraft.notes" rows="7" placeholder="记录看完之后留下的感受"></textarea></label><label>评分<select v-model.number="memoryDraft.rating"><option :value="0">未评分</option><option v-for="n in 5" :key="n" :value="n">{{ n }} / 5</option></select></label><label>日期（可选）<input v-model="memoryDraft.memoryWrittenAt" type="datetime-local"></label><p class="record-edit-hint">填写日期和时间表示这条回忆写下的时间，不是观看发生的时间；不填写则使用当前时间。</p><p v-if="memoryError" class="message error">{{ memoryError }}</p><div class="modal-actions"><button type="button" class="secondary-button" @click="editingMemory=false">取消</button><button class="primary-button" :disabled="savingMemory">{{ savingMemory?'保存中…':'保存回忆' }}</button></div></form></ScrollModal><ScrollModal :open="!!editingHistory"><form class="memory-modal" @submit.prevent="saveHistoryDate"><h2>修改观看日期</h2><input v-model="editingHistory.watchedDate" type="date" required><div class="modal-actions"><button type="button" class="secondary-button" @click="editingHistory=null">取消</button><button class="primary-button">保存日期</button></div></form></ScrollModal><ScrollModal :open="!!editingRecord"><form class="memory-modal" @submit.prevent="saveRecord"><p class="eyebrow">VIEWING RECORD</p><h2>编辑观看记录</h2><label>观看日期<input v-model="editingRecord.watchedDate" type="date" required></label><div class="form-two"><label>开始时间<input v-model="editingRecord.startTime" type="time" required></label><label>结束时间<input v-model="editingRecord.endTime" type="time"></label></div><div class="form-two"><label>第几集<input v-model.number="editingRecord.episodeFrom" type="number" min="0"></label><label>到第几集<input v-model.number="editingRecord.episodeTo" type="number" min="0"></label></div><label>时间来源<select v-model="editingRecord.timeSource"><option value="actual">真实计时</option><option value="manual">手动填写</option><option value="estimated">使用作品预计总时长</option></select></label><label>观看时长（分钟）<input v-model.number="editingRecord.duration" type="number" min="0" :disabled="editingRecord.timeSource==='estimated'"></label><p v-if="editingRecord.timeSource==='estimated'" class="record-edit-hint">保存时将使用这部作品的预计总时长（总集数 × 单集时长）。</p><p v-else class="record-edit-hint">修改这些字段只影响观影档案记录，不会破坏自动统计结构。</p><div class="modal-actions"><button type="button" class="secondary-button" @click="editingRecord=null">取消</button><button class="primary-button" :disabled="savingRecord">保存记录</button></div></form></ScrollModal></Teleport>
+  </main>
+</template>
+
+<style scoped>
+.detail-page{width:100%;color:var(--text)}.back-button{padding:0;margin-bottom:24px;color:var(--text-secondary);background:transparent;border:0}.detail-hero{display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center}.detail-cover{height:320px;display:grid;place-items:center;overflow:hidden;border-radius:var(--radius-lg);background:var(--primary);color:var(--card);font-size:64px}.detail-cover img{width:100%;height:100%;object-fit:cover}.detail-intro h1{font-size:38px;margin:8px 0 16px}.detail-description{max-width:680px;color:var(--text-secondary);font-size:16px;line-height:1.8;white-space:pre-wrap}.archive-companionship,.memory-grid{display:grid;gap:16px;margin-top:28px}.archive-companionship{grid-template-columns:repeat(3,1fr)}.archive-companionship>div,.memory-panel{padding:24px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow)}.archive-companionship span,.archive-companionship small{display:block;color:var(--text-secondary);font-size:13px}.archive-companionship strong{display:block;margin-top:12px;font-size:24px}.archive-companionship small{margin-top:8px;color:var(--text-tertiary)}.memory-panel{padding:24px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow)}.detail-stats span{display:block;color:var(--text-secondary);font-size:13px;margin-bottom:14px}details summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}details summary strong{font-size:20px}details summary small{margin-left:auto;color:var(--text-tertiary)}details[open] summary{margin-bottom:18px}.subtle-action{opacity:.75}.memory-grid{grid-template-columns:1.3fr .7fr}.memory-panel h2{margin:0 0 20px}.memory-list,.session-list{display:grid;gap:12px}.memory-card{padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}.memory-card-head,.session-row{display:flex;justify-content:space-between;gap:12px}.memory-card-head span,.session-row span,.modal-session-info{color:var(--text-tertiary);font-size:12px}.memory-card p{line-height:1.6}.memory-card dl{display:grid;gap:8px;margin:12px 0}.memory-card dl div{display:grid;grid-template-columns:110px 1fr;gap:8px}.memory-card dt{color:var(--text-tertiary);font-size:12px}.memory-card dd{margin:0}.memory-card-actions{display:flex;gap:8px;flex-wrap:wrap}.spoiler-button{padding:5px 9px;font-size:12px}.spoiler-content{margin-top:8px;padding:8px;border-radius:8px;background:var(--primary-light);color:var(--text-secondary);font-size:12px}.archive-subtitle{margin:-10px 0 18px;color:var(--text-secondary);font-size:14px}.quiet-action{padding:6px 9px;color:var(--text-secondary);background:transparent;border:0;font-size:12px}.quiet-action:hover{color:var(--primary);background:var(--primary-light)}.danger-action:hover{color:var(--danger);background:transparent}.archive-add-button{padding:8px 12px;color:var(--primary);background:var(--primary-light);border:0;font-size:13px}.date-add{display:flex;gap:8px;margin-bottom:16px}.date-add input{flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--bg)}.archive-date-list{display:grid;gap:8px}.archive-date-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;background:var(--primary-light)}.archive-date-row span{font-weight:600}.archive-date-row button{padding:5px 9px;font-size:12px}.archive-hint{color:var(--text-tertiary);font-size:12px}.session-actions{display:flex;gap:8px;flex-wrap:wrap}.record-edit-hint{margin:0;color:var(--text-tertiary);font-size:12px}.session-row{align-items:center;padding:12px 0;border-bottom:1px solid var(--border-light)}.session-row>div{display:grid;gap:3px}.session-date{color:var(--text-tertiary);font-size:12px}.session-episode{font-size:15px}.time-source-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:500;max-width:fit-content}.time-source-badge.actual{color:#5C7C5A;background:rgba(92,124,90,0.12)}.time-source-badge.manual{color:#A68A64;background:rgba(166,138,100,0.12)}.time-source-badge.estimated{color:#6B6BB0;background:rgba(107,107,176,0.12)}.detail-empty{color:var(--text-tertiary);text-align:center;padding:24px}.memory-modal-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.5)}.memory-modal{width:min(620px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px;padding:28px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);box-shadow:var(--shadow-hover)}.memory-modal h2{margin:0}.memory-modal label{display:grid;gap:6px;color:var(--text-secondary);font-size:13px}.memory-modal input,.memory-modal textarea,.memory-modal select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--bg)}.memory-modal textarea{resize:vertical;line-height:1.5}.form-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.checkbox-label{display:flex!important;grid-template-columns:auto 1fr;align-items:center;display:flex!important;gap:8px!important}.checkbox-label input{width:auto}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}@media(max-width:720px){.detail-hero{grid-template-columns:110px 1fr;gap:16px}.detail-cover{height:165px}.detail-intro h1{font-size:25px}.archive-companionship{grid-template-columns:1fr}.detail-stats{grid-template-columns:repeat(2,1fr)}.memory-grid{grid-template-columns:1fr}}@media(max-width:520px){.form-two{grid-template-columns:1fr}.session-row{align-items:flex-start;flex-direction:column}}
+</style>

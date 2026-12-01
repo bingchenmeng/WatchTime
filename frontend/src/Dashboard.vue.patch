@@ -1,0 +1,34 @@
+*** Begin Patch ***
+--- /home/ice/projects/WatchTime/frontend/src/Dashboard.vue
++++ /home/ice/projects/WatchTime/frontend/src/Dashboard.vue
+@@ -11,7 +11,6 @@
+     currentStreak: 0,
+     recentWatch: null,
+ })
+-const todayProgress = computed(() => Math.min(100, Math.round((dashboard.value.todayMinutes / 120) * 100)))
+ 
+ function formatDuration(minutes) {
+     const value = Number(minutes) || 0
+@@ -71,11 +70,6 @@
+             <article class="dashboard-stat-card dashboard-stat-card-primary">
+                 <span class="dashboard-stat-label">今天观看</span>
+                 <strong>{{ formatDuration(dashboard.todayMinutes) }}</strong>
+-                <div class="dashboard-progress" role="progressbar" :aria-valuenow="todayProgress" aria-valuemin="0"
+-                    aria-valuemax="100" aria-label="今天观看进度">
+-                    <span :style="{ width: `${todayProgress}%` }"></span>
+-                </div>
+-                <small>按 2 小时日目标计算</small>
+             </article>
+             <article class="dashboard-stat-card">
+                 <span class="dashboard-stat-label">近 7 天</span>
+@@ -88,8 +82,8 @@
+             </article>
+             <article class="dashboard-stat-card">
+-                <span class="dashboard-stat-label">连续记录</span>
+-                <strong>{{ dashboard.currentStreak }}<em> 天</em></strong>
++                <span class="dashboard-stat-label">累计记录</span>
++                <strong>{{ dashboard.totalDays }}<em> 天</em></strong>
+                 <small>持续积累的观看时光</small>
+             </article>
+         </section>
+*** End Patch ***

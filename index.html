@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>My WebServer</title>
+<style>
+  body {
+    font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    background: #f4f6f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    padding: 32px 36px;
+    width: 340px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: #222;
+  }
+  p.subtitle {
+    font-size: 13px;
+    color: #888;
+    margin: 0 0 20px;
+  }
+  .tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+  }
+  .tabs button {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    background: none;
+    font-size: 14px;
+    color: #999;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs button.active {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  input:focus {
+    outline: none;
+    border-color: #2563eb;
+  }
+  button.submit {
+    width: 100%;
+    padding: 10px 0;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button.submit:hover { background: #1d4ed8; }
+  button.submit:disabled { background: #93c5fd; cursor: not-allowed; }
+  #result {
+    margin-top: 14px;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    display: none;
+    word-break: break-all;
+  }
+  #result.ok { background: #ecfdf5; color: #059669; display: block; }
+  #result.fail { background: #fef2f2; color: #dc2626; display: block; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>My WebServer</h1>
+  <p class="subtitle">基于 Reactor + epoll 的轻量 HTTP 服务</p>
+
+  <div class="tabs">
+    <button id="tabLogin" class="active">登录</button>
+    <button id="tabRegister">注册</button>
+  </div>
+
+  <div id="panelLogin" class="panel active">
+    <input id="loginUsername" type="text" placeholder="用户名" autocomplete="username">
+    <input id="loginPassword" type="password" placeholder="密码" autocomplete="current-password">
+    <button class="submit" id="btnLogin">登录</button>
+  </div>
+
+  <div id="panelRegister" class="panel">
+    <input id="regUsername" type="text" placeholder="用户名" autocomplete="username">
+    <input id="regPassword" type="password" placeholder="密码" autocomplete="new-password">
+    <button class="submit" id="btnRegister">注册</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+// ============================================================
+// 前端逻辑说明：
+// 后端接口固定为 POST /register 和 POST /login，
+// 请求体格式是 application/x-www-form-urlencoded（表单编码），
+// 字段名分别是 username / password，
+// 返回 JSON 形如 {"ok": true/false, "msg": "..."}
+// ============================================================
+
+const tabLogin = document.getElementById('tabLogin');
+const tabRegister = document.getElementById('tabRegister');
+const panelLogin = document.getElementById('panelLogin');
+const panelRegister = document.getElementById('panelRegister');
+const resultBox = document.getElementById('result');
+
+// 切换登录/注册两个标签页
+tabLogin.addEventListener('click', () => {
+  tabLogin.classList.add('active');
+  tabRegister.classList.remove('active');
+  panelLogin.classList.add('active');
+  panelRegister.classList.remove('active');
+  hideResult();
+});
+
+tabRegister.addEventListener('click', () => {
+  tabRegister.classList.add('active');
+  tabLogin.classList.remove('active');
+  panelRegister.classList.add('active');
+  panelLogin.classList.remove('active');
+  hideResult();
+});
+
+function hideResult() {
+  resultBox.style.display = 'none';
+  resultBox.className = '';
+}
+
+function showResult(ok, msg) {
+  resultBox.textContent = msg;
+  resultBox.className = ok ? 'ok' : 'fail';
+}
+
+// msg 字段是英文，这里做一层中文映射，方便直接展示给用户看
+const MSG_MAP = {
+  'register success': '注册成功',
+  'user exists': '该用户名已被注册',
+  'login success': '登录成功',
+  'bad credentials': '用户名或密码错误',
+  'db error': '服务器数据库错误，请稍后重试'
+};
+
+function translate(msg) {
+  return MSG_MAP[msg] || msg;
+}
+
+// 统一的表单提交函数：把 username/password 编码成
+// application/x-www-form-urlencoded 格式发给后端
+async function submitForm(url, username, password, button) {
+  if (!username || !password) {
+    showResult(false, '用户名和密码不能为空');
+    return;
+  }
+
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = '提交中...';
+
+  try {
+    const body = 'username=' + encodeURIComponent(username) +
+                 '&password=' + encodeURIComponent(password);
+
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body
+    });
+
+    const data = await resp.json();
+    showResult(data.ok, translate(data.msg));
+  } catch (err) {
+    // 网络层错误（服务器没启动、跨域、断线等），不是业务层的失败
+    showResult(false, '请求失败，请确认服务器已启动：' + err.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+document.getElementById('btnLogin').addEventListener('click', () => {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  submitForm('/login', username, password, document.getElementById('btnLogin'));
+});
+
+document.getElementById('btnRegister').addEventListener('click', () => {
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value;
+  submitForm('/register', username, password, document.getElementById('btnRegister'));
+});
+</script>
+
+</body>
+</html>

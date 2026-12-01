@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({headless:true});
+const page = await browser.newPage({viewport:{width:1440,height:1000}, colorScheme:'light'}); page.on('console', m => console.log('console', m.type(), m.text())); page.on('pageerror', e => console.log('pageerror', e.message));
+await page.goto('http://127.0.0.1:5173/#/settings', {waitUntil:'domcontentloaded', timeout:10000});
+await page.screenshot({path:'screenshots/settings.png', fullPage:true});
+await page.evaluate(() => localStorage.setItem('currentTheme','hogwarts-archive'));
+await page.reload({waitUntil:'domcontentloaded', timeout:10000});
+await page.screenshot({path:'screenshots/hogwarts-settings.png', fullPage:true});
+console.log('theme', await page.locator('html').getAttribute('data-theme'), 'card', await page.locator('html').getAttribute('data-card-style'));
+console.log('url', page.url(), 'title', await page.locator('body').innerText().then(t => t.slice(0,300)));
+console.log('cards', await page.locator('.theme-card').count(), 'scrolls', await page.locator('.scroll-modal').count());
+await browser.close();
